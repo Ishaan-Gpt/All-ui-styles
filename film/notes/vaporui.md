@@ -43,8 +43,13 @@ Transition out: 1 crossfade. 2 the sun sets into night. 3 a window maximises. 4 
 head-switch skew) rolls down the frame; above it is the cyber city, below it the dream desktop, smeared a little by the
 band.
 
-## Self-check scores
-(filled in below by the loop)
+## Self-check scores (loop 3, sheet 37.5-40.13 + full-res 38.40 / 38.62 / 39.38 + tx 39.92-40.5)
+1 W marble Moovi 8 (veins were cracks in loop 1-2; now long soft veins + branches, pink/cyan rim pair, onyx eyes)
+2 W grid + slotted sun 9 · 3 W retro windows 8 (title bars were washed out; deepened gradient)
+4 chroma type 7 · 5 VHS layer 8 · 6 palms + column 7 · 7 props 8 · 8 icons 7 · 9 cursor drives viewer 8
+10 depth/parallax 8 · 11 light/bloom 7 · 12 camera 7 (windows clipped by the push in loop 1; drift reduced) · 13 calm corner 9
+Lowest: chroma type 7, icons 7, column 7. Transition: no black/grey frames, band exits at 40.5 onto the exact cyberhud
+frame; Moovi is split by the band (same ANCHOR place, never two whole Moovis), no size jump.
 
 ## Taste defaults for the owner's yes
 Sky violet #2A1450 -> magenta #B23A8C -> peach #FF9E7A; sun #FFE66B -> #FF4FA0; grid #FF4FD8 / #4FF0FF;

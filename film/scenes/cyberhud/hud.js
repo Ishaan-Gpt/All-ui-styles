@@ -76,11 +76,11 @@ const FEED_T = [39.0, 39.3, 39.7, 40.1, 40.45, 40.75, 41.0, 41.08, 41.55, 41.68,
 function feed(g, t) {
   const x = 64, y = 150, w = 410, h = 356;
   panel(g, x, y, w, h, 'SCAN FEED', CY, { tag: 'LIVE', tagCol: MG });
-  g.save(); g.beginPath(); g.rect(x + 8, y + 36, w - 16, 206); g.clip();
+  g.save(); g.beginPath(); g.rect(x + 8, y + 38, w - 16, 210); g.clip();
   const n = FEED_T.filter(v => v <= t).length, lh = 22;
   const scroll = FEED_T.reduce((s, v) => s + E.out(clamp((t - v) / 0.16)), 0);
   for (let i = 0; i < n; i++) {
-    const yy = y + 56 + (i - scroll + 9) * lh; if (yy < y + 30 || yy > y + 250) continue;
+    const yy = y + 56 + (i - scroll + 9) * lh; if (yy < y + 52 || yy > y + 250) continue;
     const age = t - FEED_T[i], typed = clamp(age / 0.22), [k, v, st] = FEED[i];
     const line = `${k.padEnd(10, ' ')} ${v}`, shown = line.slice(0, Math.ceil(line.length * typed));
     const hot = k === 'MATCH' || k === 'ID' || k === 'LOCK';
@@ -172,8 +172,8 @@ export function brackets(g, t, box, st) {
   const [x0, y0, x1, y1] = box, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
   const col = st.resolved > 0.5 ? CY : MG;
   // hunting: wide, jittering; lock: spring onto the box
-  const hunt = 1 - st.lockK, j = hunt * 26;
-  const e = 1 + hunt * 0.42;
+  const hunt = 1 - st.lockK, j = hunt * 18;
+  const e = 1 + hunt * 0.22;
   const hx = (x1 - x0) / 2 * e + noise1(t * 7, 71) * j, hy = (y1 - y0) / 2 * e + noise1(t * 7, 72) * j, ox = noise1(t * 3, 73) * j * 2, oy = noise1(t * 3, 74) * j;
   const L = 46;
   g.save(); g.strokeStyle = col; g.lineWidth = 3; g.lineCap = 'square';
@@ -181,15 +181,15 @@ export function brackets(g, t, box, st) {
   // centre reticle + dashed rotating ring (when locked)
   if (st.lockK > 0.05) {
     g.globalAlpha = st.lockK; g.lineWidth = 1.5; g.setLineDash([14, 8]); g.lineDashOffset = -t * 60;
-    g.beginPath(); g.ellipse(cx, cy + 60, 250, 250 * 0.95, 0, 0, 7); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.ellipse(cx, cy + 70, 228, 216, 0, 0, 7); g.stroke(); g.setLineDash([]);
     g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - 14, cy + 60); g.lineTo(cx - 5, cy + 60); g.moveTo(cx + 5, cy + 60); g.lineTo(cx + 14, cy + 60); g.stroke();
     // tag with a leader line
-    const tx = x1 + 30, ty = y0 + 60;
-    g.beginPath(); g.moveTo(x1 - 10, y0 + 130); g.lineTo(tx, ty); g.lineTo(tx + 150, ty); g.stroke();
+    const tx = x1 + 34, ty = y1 - 70;
+    g.beginPath(); g.moveTo(x1 - 50, y1 - 130); g.lineTo(tx, ty); g.lineTo(tx + 150, ty); g.stroke();
     txt(g, st.resolved > 0.5 ? 'MOOVI-01' : 'TGT 01', tx + 4, ty - 8, 15, '#FFFFFF', { w: 700, ls: 2 });
     txt(g, `${(12.4 + 0.3 * Math.sin(t * 1.3)).toFixed(1)} M  ·  ${st.resolved > 0.5 ? 'FRIENDLY' : 'SCANNING'}`, tx + 4, ty + 18, 11, col, { w: 700, ls: 2 });
     // lock flash ring on the beat
-    const fl = clamp(1 - (t - st.LOCK) / 0.35); if (t >= st.LOCK && fl > 0) { g.globalAlpha = fl; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy + 60, 250 + (1 - fl) * 90, (250 + (1 - fl) * 90) * 0.95, 0, 0, 7); g.stroke(); txt(g, 'LOCK', cx, y0 - 12, 18, col, { al: 'center', w: 800, ls: 6 }); }
+    const fl = clamp(1 - (t - st.LOCK) / 0.35); if (t >= st.LOCK && fl > 0) { g.globalAlpha = fl; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy + 70, 228 + (1 - fl) * 80, (228 + (1 - fl) * 80) * 0.95, 0, 0, 7); g.stroke(); txt(g, 'LOCK', cx, y0 + 26, 18, col, { al: 'center', w: 800, ls: 6 }); }
   }
   g.restore();
 }

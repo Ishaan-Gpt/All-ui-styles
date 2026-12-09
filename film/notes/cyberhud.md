@@ -43,8 +43,13 @@ Transition out: 1 glitch cut (cliche). 2 a scan line wipe. 3 brackets expand to 
 (magnified a little, with a dark meniscus rim and a specular), they swell, merge and run down until the glass is
 one sheet of water showing the next frame.
 
-## Self-check scores
-(filled in below by the loop)
+## Self-check scores (loop 3, sheet 40.5-43.13 + full-res 41.10 / 41.90 / 42.00 / 42.38 + tx 42.92-43.48)
+1 W hologram Moovi 8 (was too transparent; alpha + glow raised; eyes still read purple-ink, not pure ink)
+2 W deep rain city 8 · 3 W dense HUD 9 · 4 lock brackets 8 (overshoot crowded the compass; tightened)
+5 scan + ID resolve 8 · 6 two-ink discipline 8 · 7 typography 8 · 8 glitch slices 7 · 9 visor lag/parallax 7
+10 light/spill 7 (projection cone faint) · 11 camera 8 · 12 texture at 100% 8 · 13 calm corner 9
+Lowest: glitch 7, visor lag 7, cone light 7. Transition: drop growth retimed twice (back-loaded, then too early);
+now beads grow steadily, rims fade as they merge, full next frame by 43.44; checked against the placeholder only.
 
 ## Taste defaults for the owner's yes
 Night #07051A -> smog #4A1450; HUD cyan #3FF4FF, magenta #FF2E9A, warning yellow #FFE14D, panel fill rgba(6,14,28,.55);

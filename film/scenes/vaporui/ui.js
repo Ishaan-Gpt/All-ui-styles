@@ -40,11 +40,11 @@ export function windowFrame(g, x, y, w, h, title, { icon = null, menu = null, st
   bevel(g, x, y, w, h, true);
   bevel(g, x + 2, y + 2, w - 4, h - 4, true);
   const th = 32, gr = g.createLinearGradient(x + 5, 0, x + w - 5, 0);
-  if (active) { gr.addColorStop(0, C.t1); gr.addColorStop(0.55, '#C99BFF'); gr.addColorStop(1, C.t2); } else { gr.addColorStop(0, '#B8A3C4'); gr.addColorStop(1, '#D9C8E2'); }
+  if (active) { gr.addColorStop(0, '#E8459E'); gr.addColorStop(0.55, '#9A5CDB'); gr.addColorStop(1, '#3FB6E2'); } else { gr.addColorStop(0, '#9B86AE'); gr.addColorStop(1, '#B9A6C8'); }
   g.fillStyle = gr; g.fillRect(x + 5, y + 5, w - 10, th);
   // pinstripes in the title bar (the gel-era sheen)
-  g.fillStyle = 'rgba(255,255,255,0.16)'; for (let yy = y + 6; yy < y + 5 + th; yy += 3) g.fillRect(x + 5, yy, w - 10, 1);
-  const gl = g.createLinearGradient(0, y + 5, 0, y + 5 + th); gl.addColorStop(0, 'rgba(255,255,255,0.45)'); gl.addColorStop(0.5, 'rgba(255,255,255,0.05)'); gl.addColorStop(1, 'rgba(80,0,90,0.12)');
+  g.fillStyle = 'rgba(255,255,255,0.08)'; for (let yy = y + 6; yy < y + 5 + th; yy += 3) g.fillRect(x + 5, yy, w - 10, 1);
+  const gl = g.createLinearGradient(0, y + 5, 0, y + 5 + th); gl.addColorStop(0, 'rgba(255,255,255,0.28)'); gl.addColorStop(0.5, 'rgba(255,255,255,0.0)'); gl.addColorStop(1, 'rgba(80,0,90,0.12)');
   g.fillStyle = gl; g.fillRect(x + 5, y + 5, w - 10, th);
   let tx = x + 14; if (icon) { icon(g, x + 12, y + 9, 24); tx += 30; }
   g.save(); g.shadowColor = 'rgba(70,0,90,0.6)'; g.shadowOffsetX = 1; g.shadowOffsetY = 1;
@@ -189,10 +189,10 @@ export function bakeColumn(w, h, seed) {
     const o = (j * w + i) * 4, u = i / (w - 1);
     let shaft = j > capH && j < h - baseH, xi = shaft ? (u - 0.5) / 0.42 : (u - 0.5) / 0.5;
     // broken top: a jagged diagonal
-    const brk = 22 + 14 * Math.sin(i * 0.21) + 18 * u;
+    const brk = 14 + 7 * Math.abs(Math.sin(i * 0.55)) + 36 * u;
     if (j < brk || Math.abs(xi) > 1) { d[o + 3] = 0; continue; }
-    const nz = Math.sqrt(Math.max(0, 1 - xi * xi)), flute = shaft ? 0.82 + 0.18 * Math.abs(Math.cos(u * Math.PI * 9)) : 1;
-    const pink = clamp(-xi) * 0.4, cy = clamp(xi) * 0.45, lit = (0.5 + 0.5 * nz) * flute;
+    const nz = Math.sqrt(Math.max(0, 1 - xi * xi)), flute = shaft ? 0.62 + 0.38 * Math.abs(Math.cos(u * Math.PI * 9)) ** 0.6 : 1;
+    const pink = clamp(-xi) * 0.55, cy = clamp(xi) * 0.6, lit = (0.3 + 0.7 * nz) * flute * (0.75 + 0.25 * clamp(-xi + 0.5));
     d[o] = d[o] * lit + 90 * pink + 20 * cy; d[o + 1] = d[o + 1] * lit + 20 * pink + 70 * cy; d[o + 2] = d[o + 2] * lit + 60 * pink + 80 * cy;
     if (!shaft) { const band = (j > h - baseH && ((j - (h - baseH)) % 14) < 2); if (band) { d[o] *= 0.8; d[o + 1] *= 0.78; d[o + 2] *= 0.82; } }
   }

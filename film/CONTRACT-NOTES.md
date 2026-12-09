@@ -130,3 +130,23 @@ Format:
   Courier counter, beige CRT #D8D0BC; Submit on the beat 32.5, row snaps in 33.1. y2k = aqua sky #1374CF -> #EAF9FF with
   white pinstripes, gels aqua/lime/tangerine/grape/pink, chrome sky-horizon gradient, LCD #D6FAFF -> #7FD6F0, Archivo
   expanded italic + Inter Tight + JetBrains Mono; hop lands on the beat at 36.0. Full lists in notes/rawweb.md, notes/y2k.md.
+
+### Builder 7: 13 vaporui + 14 cyberhud
+- 13 vaporui -> 14 cyberhud [39.9, 40.5): VHS TRACKING JUMP: the tape seeks to the next recording; a tracking band
+  (white noise, pink/cyan chroma fringe, torn white dropouts) rolls down the frame with a head-switch skew above it
+  and a tape smear below it; above the band is the cyber city, below it the dream desktop; a TRACKING OSD meter shows
+  and clears before the cut. No other transition may use a VHS/tape artefact (tracking band, head-switch skew, rewind,
+  tape smear, VCR OSD) as the hand-over.
+- 14 cyberhud -> 15 fui [42.9, 43.5): RAIN ON THE LENS: raindrops land on the visor glass, each bead a lens (dark
+  meniscus rim, specular, caustic) showing the next style slightly magnified; they swell, run and merge until the glass
+  is one sheet showing the next frame 1:1. No other transition may use drops, beads or water on the lens/glass as
+  windows onto the next style (skeuo's condensation bloom is a fog front; this is discrete refracting drops).
+- Valid from: vaporui 36.9 (camera at ANCHOR until 37.5 and back from 39.9), cyberhud 39.9 (ANCHOR, HUD already up).
+  cyberhud composites fui via api.renderScene (built against the placeholder).
+- Perf (headless SwiftShader, sweep 36.9-43.45 @0.05 with both scenes): mean 194 ms, p95 308, max 383. Both use
+  moovigl (vaporui marble shade key 'vp' scale 0.62; cyberhud hologram shade key 'ch' scale 0.6).
+- Taste defaults: vaporui sky #1C0D3E -> #E0568E -> #FFB48A, sun #FFF3A0 -> #FF3D9E, grid #FF8CEB / #A0F5FF, windows
+  #F6E8F4 with title #E8459E -> #9A5CDB -> #3FB6E2, marble #F0E8EE veins #8F7090, Inter Tight / Archivo / JetBrains
+  Mono OSD; drag 37.92-38.95, wave 39.22-39.86. cyberhud cyan #3FF4FF, magenta #FF2E9A, yellow #FFE14D, smog #4A1450,
+  JetBrains Mono + Archivo 800; lock 41.0, resolve 41.6, wave 41.75-42.55. Full lists in notes/vaporui.md and
+  notes/cyberhud.md.

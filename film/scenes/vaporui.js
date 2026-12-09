@@ -42,17 +42,20 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
   bool halo = q.y > 1.13 + uA.x;
   // marble: soft cloudy base + thin wandering veins that wrap the 3-D form (object space, so they turn with him)
   float f = fb(q*2.4 + vec3(3.1, 1.7, .4));
-  float w = q.x*1.7 + q.y*2.3 + q.z*.9 + f*3.6;
-  float vein = pow(1. - abs(sin(w*3.3)), 16.), vein2 = pow(1. - abs(sin((q.x*-2.2 + q.y*1.1 + f*5.)*5.1)), 30.)*.6;
-  vec3 base = mix(vec3(.93,.89,.91), vec3(1.,.985,.99), smoothstep(.3, .75, f));
-  float vk = clamp(vein*.6 + vein2*.45, 0., 1.)*(.45 + .55*smoothstep(.35, .7, vn(q*1.3 + 9.)));
-  base = mix(base, vec3(.66,.52,.62), vk);
-  base = mix(base, vec3(.85,.80,.84), pow(1. - abs(sin(w*3.3)), 3.)*.25);
+  float w = q.x*1.3 + q.y*1.9 + q.z*.7 + f*2.6;
+  float m1 = smoothstep(.35, .62, vn(q*1.2 + 4.)), m2 = smoothstep(.5, .7, vn(q*1.7 + 11.));
+  float veinA = pow(1. - abs(sin(w*1.8)), 9.)*m1;                         // a few long soft veins
+  float veinB = pow(1. - abs(sin((q.x*-1.6 + q.y*.8 - q.z*.6 + f*3.)*3.4)), 28.)*m2*.7; // thin branches
+  float halo1 = pow(1. - abs(sin(w*1.8)), 3.)*m1*.25;                     // the soft bleed round a vein
+  vec3 base = mix(vec3(.94,.91,.93), vec3(1.,.99,.995), smoothstep(.3, .75, f));
+  base = mix(base, vec3(.80,.74,.80), halo1);
+  base = mix(base, vec3(.56,.44,.55), clamp(veinA*.8 + veinB, 0., 1.));
   vec3 Lk = normalize(vec3(-.75, .45, .55)), Lr = normalize(vec3(.95, .15, .05)), Lb = normalize(vec3(.1, .55, -.85));
   float dk = max(dot(n, Lk), 0.), wr = clamp((dot(n, Lk) + .35)/1.35, 0., 1.);
   float fres = pow(1. - clamp(dot(n, v), 0., 1.), 3.);
   vec3 col = base*(vec3(.58,.52,.70)*.78 + vec3(1.,.86,.93)*wr*.62);              // violet ambient + pink key wrap
-  col += base*vec3(.25,.9,1.)*pow(clamp(dot(n, Lr), 0., 1.), 1.6)*.55;              // cyan fill from the right
+  col += base*vec3(.25,.9,1.)*pow(clamp(dot(n, Lr), 0., 1.), 1.6)*.55;
+  col += vec3(.35,.95,1.)*pow(fres, 1.4)*smoothstep(-.1, .6, n.x)*.75 + vec3(1.,.42,.78)*pow(fres, 1.4)*smoothstep(-.1, .6, -n.x)*.6; // vaporwave rim pair              // cyan fill from the right
   col += vec3(1.,.72,.45)*pow(clamp(dot(n, Lb) + .2, 0., 1.), 2.)*fres*1.4;         // the sun behind: warm rim
   col += base*vec3(.10,.06,.12)*exp(-thick*.8);                                     // a breath of translucency
   vec3 r = reflect(rd, n);
@@ -60,7 +63,7 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
   vec3 hk = normalize(Lk + v), hr = normalize(Lr + v);
   col += vec3(1.,.9,.96)*(pow(max(dot(n, hk), 0.), 90.)*.9 + pow(max(dot(n, hk), 0.), 16.)*.08) + vec3(.6,1.,1.)*pow(max(dot(n, hr), 0.), 60.)*.5;
   if (halo){ // iridescent chrome: a pastel spectrum by the reflected direction, hard studio speculars
-    vec3 ir = .55 + .45*cos(6.2831*(r.y*.9 + r.x*.35 + fres*.6 + vec3(.0, .33, .67)));
+    vec3 ir = .72 + .28*cos(6.2831*(r.y*.9 + r.x*.35 + fres*.6 + vec3(.0, .33, .67)));
     col = mix(sky(r), ir, .55)*1.05 + vec3(1.)*pow(max(dot(n, hk), 0.), 40.)*1.2;
     col = mix(col, vec3(.35,.15,.5), .25*smoothstep(.0, -.8, r.y));
   }
@@ -101,7 +104,7 @@ async function setup() {
   const [, wg] = layer('vp-warm'); render(wg, T0 + 0.5, null); render(wg, TX - 0.2, null);
 }
 
-const WA = { x: 84, y: 150, w: 480, h: 334 }, WB = { x: 1420, y: 150, w: 420, h: 478 }, WC = { x: 1400, y: 690, w: 440, h: 180 };
+const WA = { x: 112, y: 150, w: 480, h: 334 }, WB = { x: 1392, y: 150, w: 420, h: 478 }, WC = { x: 1372, y: 690, w: 440, h: 180 };
 function bakeWindows() {
   const out = {};
   // A: PLAZA 96 media player
@@ -179,7 +182,7 @@ function bakeWindows() {
 const camU = (t) => bez(0.42, 0, 0.32, 1)(inv(T0, TX, t));
 function cam(t) {
   const u = camU(t), env = Math.sin(Math.PI * u);
-  return { z: logScale(1, 1.085, env), px: 46 * Math.sin(2 * Math.PI * u) * 0.8, py: -14 * env, r: 0.009 * Math.sin(2 * Math.PI * u) };
+  return { z: logScale(1, 1.085, env), px: 28 * Math.sin(2 * Math.PI * u), py: -14 * env, r: 0.009 * Math.sin(2 * Math.PI * u) };
 }
 // plane matrix: depth d (1 = Moovi's plane) scales the push and the drift (parallax)
 const plane = (c, d) => new DOMMatrix().translate(ANCHOR.x, ANCHOR.y).rotate(c.r * d * 57.2958).scale(1 + (c.z - 1) * d).translate(-ANCHOR.x + c.px * d, -ANCHOR.y + c.py * d);
@@ -290,11 +293,11 @@ function drawWindowA(ctx, t) {
   // time (mint LCD with glow) ticking, marquee, visualiser
   const secs = 217 + (t - T0), mm = Math.floor(secs / 60), ss = Math.floor(secs % 60);
   ctx.save(); ctx.shadowColor = 'rgba(127,255,224,0.8)'; ctx.shadowBlur = 12;
-  text(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, lx + 18, ly + 58, `700 46px ${FONT.mono}`, C.lcdOn);
+  text(ctx, `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`, lx + 18, ly + 56, `700 40px ${FONT.mono}`, C.lcdOn);
   ctx.restore();
-  ctx.save(); ctx.beginPath(); ctx.rect(lx + 158, ly + 20, lw - 172, 30); ctx.clip();
+  ctx.save(); ctx.beginPath(); ctx.rect(lx + 172, ly + 20, lw - 186, 30); ctx.clip();
   const mq = 'KELO MALL  ·  DREAM 64  ·  SIDE B  ·  ', mx = -((t * 70) % 520);
-  for (let k = 0; k < 3; k++) ghost(ctx, mq, lx + 160 + mx + k * 520, ly + 42, `700 18px ${FONT.wide}`, '#FFE9FA', 'left', 2, 1.5);
+  for (let k = 0; k < 3; k++) ghost(ctx, mq, lx + 174 + mx + k * 520, ly + 42, `700 18px ${FONT.wide}`, '#FFE9FA', 'left', 2, 1.5);
   ctx.restore();
   const n = 30, bw = (lw - 40) / n, base = ly + 140, beat = Math.exp(-((t % 0.5) / 0.12));
   for (let i = 0; i < n; i++) {

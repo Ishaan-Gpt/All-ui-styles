@@ -71,14 +71,14 @@ export function bakeMid() {
     tower(g, R, x, w, top, base, { body: '#120E2C', edge: '#2A1E50', dark: '#0A0820', crown: 20 + R() * 30, win: [4, 6, 5, 8], lit: 0.3, wa: 0.85, strip: true });
   }
   // vertical neon signs on the mid towers (invented words)
-  const signs = [['NIMO', 690, 210, 46, MG], ['VYRA', 1310, 240, 40, CY], ['TOVEL', 450, 300, 34, YL], ['KELO', 1580, 330, 38, MG], ['BRISK', 1880, 200, 30, CY]];
+  const signs = [['NIMO', 690, 210, 46, MG], ['VYRA', 1310, 240, 40, CY], ['TOVEL', 566, 330, 30, YL], ['OSKA', 1580, 330, 38, MG], ['BRISK', 1880, 200, 30, CY]];
   for (const [w, x, y, s, col] of signs) {
     const X = x - BX, Y = y - BY, hgt = w.length * s * 1.08 + 20;
     g.fillStyle = 'rgba(8,6,20,0.92)'; g.fillRect(X - s * 0.62, Y - s * 0.7, s * 1.24, hgt); g.strokeStyle = col; g.globalAlpha = 0.6; g.lineWidth = 2; g.strokeRect(X - s * 0.62, Y - s * 0.7, s * 1.24, hgt); g.globalAlpha = 1;
     signLetters(g, w, X, Y, s, col);
   }
   // a horizontal sign band
-  signLetters(g, 'NOODLE 24', 1000 - BX, 520 - BY, 22, CY, false);
+  signLetters(g, 'NOODLE 24', 500 - BX, 640 - BY, 20, CY, false);
   return c;
 }
 export function bakeNear() {
@@ -107,10 +107,6 @@ export function bakeNear() {
     g.save(); const ex = flip ? x0 : x1 - 4, col = flip ? CY : MG; g.shadowColor = col; g.shadowBlur = 22; g.fillStyle = col; g.fillRect(ex, 0, 4, BH); g.restore();
   };
   side(0, 300 - BX, false); side(1660 - BX, BW, true);
-  // big vertical sign on the left building
-  const X = 260 - BX, Y = 120 - BY;
-  g.fillStyle = 'rgba(10,6,20,0.95)'; g.fillRect(X - 46, Y - 50, 92, 460); g.strokeStyle = MG; g.lineWidth = 3; g.strokeRect(X - 46, Y - 50, 92, 460);
-  signLetters(g, 'KELO', X, Y + 20, 66, MG);
   return c;
 }
 export function bakeRoof() {
