@@ -74,13 +74,13 @@ export function bakePanels() {
   // specimen block static
   const x = LP.x, y = L1.y;
   label(g, 'CLASS', x + 24, y + 48, 11, TEAL, 0.6); label(g, 'JELLY / ICE  TYPE 8', x + 24, y + 64, 14, HOT, 0.85, 600, 2);
-  font(g, 800, 54, 'cond', 1); g.fillStyle = c(HOT, 0.95); g.fillText('MV-08', x + 24, y + 120);
+  font(g, 800, 46, 'cond', 1); g.fillStyle = c(HOT, 0.95); g.fillText('MV-08', x + 24, y + 108);
   label(g, 'ORIGIN  NIMO SHELF', x + 196, y + 48, 11, TEAL, 0.6); label(g, 'KESTREL ARRAY', x + 196, y + 64, 14, TEAL, 0.85);
   // barcode
   for (let i = 0, bx = x + 196; i < 46; i++) { const w2 = rand(i, 5) < 0.3 ? 3 : 1; g.fillStyle = c(TEAL, 0.55); g.fillRect(bx, y + 80, w2, 26); bx += w2 + 2 + (rand(i, 6) < 0.3 ? 2 : 0); }
   mono(g, '0815 2203 4471', x + 196, y + 120, 10, TEAL, 0.55);
-  g.strokeStyle = c(TEAL, 0.25); g.beginPath(); g.moveTo(x + 20, S(y + 136)); g.lineTo(x + LP.w - 20, S(y + 136)); g.stroke();
-  ['GEL', 'HALO', 'OPTIC'].forEach((s, i) => { label(g, s, x + 56 + i * 132 - 10, y + 214, 12, TEAL, 0.75, 700, 3); });
+  g.strokeStyle = c(TEAL, 0.25); g.beginPath(); g.moveTo(x + 20, S(y + 138)); g.lineTo(x + LP.w - 20, S(y + 138)); g.stroke();
+  ['GEL', 'HALO', 'OPTIC'].forEach((s, i) => { label(g, s, x + 56 + i * 132 - 10, y + 221, 12, TEAL, 0.75, 700, 3); });
   // oscilloscope grid
   const ox = LP.x + 20, oy = L2.y + 34, ow = LP.w - 40, oh = 120;
   g.strokeStyle = c(TEAL, 0.12);
@@ -124,7 +124,7 @@ export function bakeBars() {
   g.strokeStyle = c(TEAL, 0.5); g.lineWidth = 1;
   g.beginPath(); g.moveTo(54, S(70)); g.lineTo(600, S(70)); g.lineTo(616, S(54)); g.lineTo(1304, S(54)); g.lineTo(1320, S(70)); g.lineTo(1866, S(70)); g.stroke();
   font(g, 700, 15, 'cond', 4); g.fillStyle = c(HOT, 0.92); g.fillText('KESTREL ARRAY', 58, 50);
-  label(g, '//  BAY 04  //  SPECIMEN VIEW', 196, 50, 13, TEAL, 0.7, 600, 3);
+  label(g, '//  BAY 04  //  SPECIMEN VIEW', 212, 50, 13, TEAL, 0.7, 600, 3);
   icon(g, 'tgt', 560, 38, OR);
   // ruler
   for (let i = 0; i <= 160; i++) { const x = 640 + i * 4, l = i % 10 === 0 ? 10 : i % 5 === 0 ? 6 : 3; g.strokeStyle = c(TEAL, i % 10 === 0 ? 0.6 : 0.3); g.beginPath(); g.moveTo(S(x), 40 - l); g.lineTo(S(x), 40); g.stroke(); }
@@ -151,7 +151,7 @@ export function bakeBack() {
   g.fillStyle = 'rgba(79,227,214,0.10)';
   for (let y = 10; y < cv.height; y += 24) for (let x = 10; x < cv.width; x += 24) g.fillRect(x, y, 1.5, 1.5);
   // vertical wall ribs (structure behind the projection)
-  for (let i = 0; i < 14; i++) { const x = ox + 60 + i * 150; g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x, 0, 40, cv.height); g.fillStyle = 'rgba(79,227,214,0.05)'; g.fillRect(x + 40, 0, 1, cv.height); }
+  for (let i = 0; i < 14; i++) { const x = ox + 60 + i * 150; g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(x, 0, 40, cv.height); g.fillStyle = 'rgba(79,227,214,0.04)'; g.fillRect(x + 40, 0, 1, cv.height); }
   // giant faint arcs
   g.strokeStyle = 'rgba(79,227,214,0.07)'; g.lineWidth = 1;
   for (let r = 520; r < 1100; r += 46) { g.beginPath(); g.arc(960 + ox, 590 + oy, r, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }
@@ -193,12 +193,12 @@ export function livePanels(g, t, beat) {
   const tq = q12(t), x = LP.x;
   // specimen: status chip + 3 gauges
   const blink = Math.floor(t * 4) % 2 === 0;
-  g.fillStyle = c(OR, blink ? 0.95 : 0.35); g.fillRect(x + 24, L1.y + 130 - 104 + 98, 8, 8);
-  label(g, t < 45.9 ? 'TRACKING' : 'HAND OFF', x + 38, L1.y + 132, 12, OR, 0.95, 700, 3);
-  mono(g, 'LOCK ' + pad(Math.floor(clamp(inv(43.4, 44.4, t)) * 100), 3) + '%', x + 140, L1.y + 132, 10, TEAL, 0.7);
+  g.fillStyle = c(OR, blink ? 0.95 : 0.35); g.fillRect(x + 24, L1.y + 120, 8, 8);
+  label(g, t < 45.9 ? 'TRACKING' : 'HAND OFF', x + 38, L1.y + 128, 12, OR, 0.95, 700, 3);
+  mono(g, 'LOCK ' + pad(Math.floor(clamp(inv(43.4, 44.4, t)) * 100), 3) + '%', x + 150, L1.y + 128, 10, TEAL, 0.7);
   const vals = [0.97 + 0.01 * noise1(tq * 3, 2), 0.5 + 0.45 * ((Math.floor(t) % 8) / 8) + 0.03 * noise1(tq * 5, 3), 0.72 + 0.12 * noise1(tq * 2, 4)];
   vals.forEach((v, i) => {
-    const gx = x + 56 + i * 132 + 16, gy = L1.y + 168, r = 28;
+    const gx = x + 56 + i * 132 + 16, gy = L1.y + 176, r = 26;
     g.strokeStyle = c(TEAL, 0.18); g.lineWidth = 6; g.beginPath(); g.arc(gx, gy, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
     g.strokeStyle = c(i === 1 ? OR : TEAL, 0.95); g.beginPath(); g.arc(gx, gy, r, Math.PI * 0.75, Math.PI * (0.75 + 1.5 * clamp(v))); g.stroke();
     g.lineWidth = 1; g.strokeStyle = c(TEAL, 0.5);

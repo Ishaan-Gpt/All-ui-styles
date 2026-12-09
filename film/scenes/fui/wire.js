@@ -145,26 +145,26 @@ function sphere(g, x, y, r, hid, seed) {
   g.setLineDash([]);
 }
 
-// callouts: dot on the anchor, elbow leader, rule, label typing on
-export function callout(g, t, t0, ax, ay, lx, ly, side, title, value, col = OR) {
-  const k = t - t0; if (k <= 0) return;
-  const kl = E.out(clamp(k / 0.22)), ex = lx + (side > 0 ? -18 : 18);
-  // anchor reticle
-  g.strokeStyle = c(col, 0.95); g.lineWidth = 1.4; g.beginPath(); g.arc(ax, ay, 6 + 10 * (1 - kl), 0, 7); g.stroke();
+// callouts: dot on the anchor, a 45 deg elbow leader to the label row, a rule, then the label types on
+export function callout(g, t, t0, ax, ay, ly, side, title, value, col = OR, alpha = 1) {
+  const k = t - t0; if (k <= 0 || alpha <= 0) return;
+  g.save(); g.globalAlpha = alpha;
+  const kl = E.out(clamp(k / 0.24));
+  g.strokeStyle = c(col, 0.95); g.lineWidth = 1.4; g.beginPath(); g.arc(ax, ay, 6 + 12 * (1 - kl), 0, 7); g.stroke();
   g.fillStyle = c(HOT, 1); g.fillRect(ax - 2, ay - 2, 4, 4);
-  // leader: anchor -> elbow (45 deg) -> label rule
-  const dy = ly - ay, ebx = ax + Math.sign(ex - ax) * Math.abs(dy), eby = ly;
-  const L1 = Math.hypot(ebx - ax, eby - ay), L2 = Math.abs(lx - ebx) + 150, tot = L1 + L2, d = kl * tot;
+  const dy = ly - ay, ebx = ax + side * Math.abs(dy), eby = ly, L1 = Math.hypot(ebx - ax, dy), L2 = 190, d = kl * (L1 + L2);
   g.lineWidth = 1.2; g.strokeStyle = c(col, 0.9); g.beginPath(); g.moveTo(ax, ay);
-  if (d <= L1) g.lineTo(lerp(ax, ebx, d / L1), lerp(ay, eby, d / L1));
-  else { g.lineTo(ebx, eby); g.lineTo(ebx + Math.sign(lx - ebx || side) * (d - L1), eby); }
+  if (d <= L1) g.lineTo(lerp(ax, ebx, d / L1), lerp(ay, eby, d / L1)); else { g.lineTo(ebx, eby); g.lineTo(ebx + side * (d - L1), eby); }
   g.stroke();
-  if (k < 0.12) return;
-  const n1 = Math.floor(clamp((k - 0.12) / 0.25) * title.length), n2 = Math.floor(clamp((k - 0.22) / 0.3) * value.length);
-  const tx = side > 0 ? ebx + 12 : ebx - 12;
-  g.textAlign = side > 0 ? 'left' : 'right';
-  font(g, 700, 17, 'cond', 3); g.fillStyle = c(HOT, 1); g.fillText(title.slice(0, n1), tx, eby - 8);
-  mono(g, value.slice(0, n2), tx, eby + 17, 11, TEAL, 0.95, 500, 0.5);
-  if (n1 < title.length && Math.floor(t * 20) % 2) { g.fillStyle = c(OR, 1); g.fillRect(tx + (side > 0 ? 1 : -1) * g.measureText(value.slice(0, n2)).width, eby + 7, 7, 11); }
-  g.textAlign = 'left';
+  if (d > L1 + L2 * 0.98) { g.fillStyle = c(col, 1); g.fillRect(ebx + side * L2 - (side > 0 ? 0 : 6), eby - 2, 6, 4); }
+  if (k > 0.12) {
+    const n1 = Math.ceil(clamp((k - 0.12) / 0.22) * title.length), n2 = Math.ceil(clamp((k - 0.2) / 0.3) * value.length);
+    const tx = ebx + side * 10;
+    g.textAlign = side > 0 ? 'left' : 'right';
+    font(g, 700, 18, 'cond', 3); g.fillStyle = c(HOT, 1); g.fillText(title.slice(0, n1), tx, eby - 8);
+    mono(g, value.slice(0, n2), tx, eby + 18, 11, TEAL, 0.95, 500, 0.5);
+    if (n2 < value.length && Math.floor(t * 20) % 2) { const w = g.measureText(value.slice(0, n2)).width; g.fillStyle = c(OR, 1); g.fillRect(tx + side * (w + 2) - (side > 0 ? 0 : 7), eby + 8, 7, 12); }
+    g.textAlign = 'left';
+  }
+  g.restore();
 }
