@@ -47,7 +47,7 @@ export default {
     // ---- chapter mark ----
     const i = STYLES.findIndex(([id]) => t >= TL[id][0] && t < TL[id][1]); if (i < 0) return;
     const [id, name] = STYLES[i], [a0, b] = TL[id], opening = FILM_STARTS.includes(a0);
-    const a = opening ? a0 + 1.6 : a0, k = E.out(inv(a + 0.12, a + 0.5, t)), out = E.in(inv(b - 0.32, b - 0.06, t));
+    const a = opening ? a0 + 1.6 : a0, k = E.out(inv(a + 0.12, a + 0.5, t)), out = E.in(inv(b - 0.62, b - 0.44, t)); // gone before the outgoing transition (judge wave 1: captions lingered over the new world)
     const L = lum(ctx, 80, 920, 440, 120), dark = clamp((L - 0.45) / 0.18);
     const C = mix(BONE, INK, dark), C2 = mix(BONE, INK, dark, 0.7), sh = 1 - dark;
     if (sh > 0.02) { // soft scrim behind light type
