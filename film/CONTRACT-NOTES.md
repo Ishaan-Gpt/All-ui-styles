@@ -101,11 +101,12 @@ Format:
   into a Moovi-shaped debossed mould, shadows flip inward), liquid metal fills the mould from the bottom with a bright
   meniscus (the next scene's frame, his metal self in his exact place), then the mould's rim widens outward (silhouette
   dilated, inner shadow kept) until the frame is the metal world (~13.42). No other transition may turn the character
-  into a debossed mould / cavity that is filled or grows into the next world.
+  into a debossed mould / cavity that is filled or grows into the next world (a pressed-in hole, distinct from 09's raised container transform; integrator to confirm).
   Notes (builder 2): glass renders valid frames from 6.9 (Moovi at ANCHOR front-on), neumorph from 9.9. Perf (headless
-  SwiftShader, shared CPUs): glass span mean 200 / max 281 ms, window 9.9-10.5 mean 360 / max 508 ms; neumorph span mean
+  SwiftShader, shared CPUs): glass span mean 197 / max 314 ms, window 9.9-10.5 mean 319 / max 373 ms; neumorph span mean
   178 / max 226 ms, window 12.9-13.5 mean 345 / max 422 ms. Taste defaults for the owner's yes: glass = navy #0B1030 with
   violet/blue/magenta/coral/teal blobs, white panes at 10-20 % wash, Inter Tight, the light moving left -> right, tap on
   8.5 (beat) then the field pulses on every beat; neumorph = surface #E4E9F0, shadow #A3B1C6, ice accent #6FAEE0 ->
   #8ED0F5, greys #4F5B6E / #8A96A8, window-light gobo from the top-left, press on 11.5 (beat) then detents on 11.6/11.76/11.92/12.08.
   Copy used: Plaza, Tovel Nights, Brisk & Kelo, Nimo Bay, Haven, Nimo.
+- Integrator ruling (wave 1): 04 neumorph's "mould" (Moovi presses into the surface, metal fills the mould, the rim widens) is a fill-and-widen, not a UI element growing into the frame; it stands beside 09's container transform. Future transitions may not use a mould/cast/fill-a-cavity device either.
