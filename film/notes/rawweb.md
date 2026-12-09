@@ -43,7 +43,15 @@ history slide / 5 INTERLACED LOAD: the y2k frame arrives like an interlaced GIF 
 bottom (32 px rows, then 16, 8, 4), the raw page under the front, exact at T (BUILT).
 
 ## Scores (self-check)
-See the bottom of this file (updated each loop).
+Loop 1 (31.5-34.1 sheet + 31.5 / 32.52 / 32.63 full res): Moovi's cell sat on the white page (silhouette lost upper
+left), body tones too close, knobs invisible, cursor drawn under Moovi. Fixed: <td background=stars.gif> cell (navy
+tiled starfield GIF that twinkles in 3 frames), deeper tones, 16 px rows (24 rows), ice-filled knobs/feet, front plane
+split out. Loop 2 scores:
+1* type 8 · 2* Moovi table 8 · 3* bevels/pressed/focus 8 · 4 border tables 8 · 5 groove hr 7 · 6 counter 8 · 7 sign 8 ·
+8 marquee/blink 7 · 9 chrome/throbber/status 8 · 10 front plane (cursor/select/tooltip) 7 · 11 raw motion 8 ·
+12 CRT world 7 · 13 frameset 8. Lowest: hr, marquee, front plane, CRT (all 7).
+Transition windows checked (swissgrid louvres in at 30.95/31.15/31.3/31.45; interlace out at 33.88/33.95/34.05/34.15/
+34.25/34.35/34.45/34.49/34.5): no black/grey frames, one Moovi, no size jump, exact at T.
 
 ## Taste defaults for the owner's yes
 Page white #FFFFFF, left frame and chrome #C0C0C0, link #0000EE, visited #551A8B, active #FF0000, navy #000080,

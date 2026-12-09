@@ -12,7 +12,7 @@
 // Transition out -> vaporui [36.9, 37.5): 1 crossfade / 2 chrome sheen wipe / 3 the gel melts / 4 a giant bubble lens /
 // 5 BUBBLE FOAM: gel bubbles rush up from the pedestal and the bottom edge; the foam front climbs the frame with the next
 // style inside every bubble (lone bubbles ahead of the front magnify it like lenses); rims fade at T (BUILT).
-import { W, H, TL, ANCHOR, clamp, lerp, inv, smooth, E, kf, spring, rand, noise1, mooviLife, mooviGeom, haloAngle, layer, grain } from '../core.js';
+import { W, H, TL, ANCHOR, clamp, lerp, inv, smooth, E, bez, kf, spring, rand, noise1, mooviLife, mooviGeom, haloAngle, layer, grain } from '../core.js';
 import { mooviGL } from '../moovigl.js';
 import { GEL, SANS, WIDE, MONO, gel, gelBall, chromeGrad, chromeText, plastic, well, bakeBubble, bakeBokeh, bakeSky, sparkle, ico } from './y2k/kit.js';
 
@@ -36,20 +36,20 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
   vec3 Ld = normalize(vec3(-0.55, 0.75, 0.6));
   float sp = pow(max(dot(r, Ld), 0.), 90.)*2.2 + pow(max(dot(r, Ld), 0.), 12.)*0.18;
   float dh = haloWheel(haloSpace(p), .4, .074, uHaloA), db = sdEllipsoid(bodySpace(p), vec3(1., .93, .95));
-  if (dh < db - 0.004 && id < 0.5) {
+  if (dh < 0.012 && dh < db - 0.004 && id < 0.5) {
     vec3 c = envChrome(r)*0.95 + vec3(1.)*sp*1.2 + vec3(0.6, 0.85, 1.0)*fr*0.4;
     return vec4(c, 1.);
   }
   if (id > 0.5) return vec4(eyeCol*0.95 + vec3(1.)*sp*0.5, 1.);
   vec3 bp = bodySpace(p);
   float k = smoothstep(0.15, 1.5, thick);
-  vec3 deep = vec3(0.10, 0.52, 0.90), lite = vec3(0.80, 0.96, 1.0);
+  vec3 deep = vec3(0.08, 0.48, 0.90), lite = vec3(0.62, 0.90, 1.0);
   vec3 body = mix(lite, deep, k);
   float glow = smoothstep(0.1, -0.85, bp.y) * smoothstep(0.0, 0.6, ndv);
   body += vec3(0.55, 0.95, 1.0) * glow * 0.75;
   float lens = smoothstep(0.30, 0.62, bp.y) * smoothstep(0.62, 0.30, abs(bp.x)*0.9 + (bp.y - 0.45)*0.4) * step(0.2, n.z);
   vec3 col = body + vec3(1.)*lens*0.75 + vec3(1.)*sp + envChrome(r)*fr*0.55;
-  float a = clamp(0.58 + 0.32*k + fr*0.6 + lens*0.5 + glow*0.2, 0., 1.);
+  float a = clamp(0.72 + 0.26*k + fr*0.6 + lens*0.5 + glow*0.2, 0., 1.);
   return vec4(min(col, vec3(1.)), a);
 }`;
 
@@ -71,10 +71,10 @@ function bakeUI() {
   // nav capsule
   plastic(g, 140, 30, 1640, 84, 42);
   chromeText(g, 'moovi', 196, 94, 54);
-  T(g, 'JELLY PLAYER', 400, 66, 15, { w: 800, font: WIDE, stretch: 'expanded', ls: 3, color: MID });
-  T(g, '2000 edition', 400, 92, 17, { italic: 1, w: 500, color: MID });
+  T(g, 'JELLY PLAYER', 452, 66, 15, { w: 800, font: WIDE, stretch: 'expanded', ls: 3, color: MID });
+  T(g, '2000 edition', 452, 92, 17, { italic: 1, w: 500, color: MID });
   const menu = ['Home', 'Mixes', 'Skins', 'Buddies', 'Help'];
-  menu.forEach((m, i) => { const x = 640 + i * 132; if (i === 1) gel(g, x - 20, 50, 122, 44, GEL.aqua); T(g, m, x + 41, 80, 23, { align: 'center', color: i === 1 ? '#FFFFFF' : NAVY, w: 650 }); });
+  menu.forEach((m, i) => { const x = 690 + i * 128; if (i === 1) gel(g, x - 20, 50, 122, 44, GEL.aqua); T(g, m, x + 41, 80, 23, { align: 'center', color: i === 1 ? '#FFFFFF' : NAVY, w: 650 }); });
   well(g, 1356, 50, 320, 44, 22, 'rgba(255,255,255,0.88)');
   T(g, 'search tunes...', 1382, 80, 20, { italic: 1, w: 450, color: '#7FA2BF' });
   gelBall(g, 1716, 72, 24, GEL.aqua); ico(g, 'search', 1716, 72, 0.95);
@@ -86,7 +86,7 @@ function bakeUI() {
     const x = 160 + a.slice(0, i).reduce((q, v) => q + v[2] + 12, 0); gel(g, x, 236, w, 38, col); T(g, s, x + w / 2, 262, 19, { align: 'center', color: i ? NAVY : '#FFFFFF', w: 700 });
   });
   gelBall(g, 604, 255, 19, GEL.pink); ico(g, 'heart', 604, 256, 0.8);
-  well(g, 150, 296, 480, 548, 22, 'rgba(255,255,255,0.42)');
+  well(g, 150, 296, 480, 548, 22, 'rgba(236,250,255,0.62)');
   // gel scrollbar
   g.fillStyle = 'rgba(11,58,102,0.12)'; g.beginPath(); g.roundRect(612, 312, 10, 516, 5); g.fill(); gel(g, 609, 330, 16, 150, GEL.aqua, { shadow: false });
   // now playing panel
@@ -186,7 +186,7 @@ function dynUI(g, t) {
   g.font = `700 20px ${MONO}`; const tw = g.measureText(title).width, sx = 1580 - ((t * 70) % tw);
   g.save(); g.beginPath(); g.rect(1580, 250, 176, 30); g.clip(); g.fillStyle = '#0B3A66'; g.fillText(title, sx, 272); g.fillText(title, sx + tw, 272); g.restore();
   g.font = `600 15px ${MONO}`; g.fillStyle = '#245A86'; g.fillText('128 kbps  44 kHz', 1582, 304);
-  g.fillStyle = '#0B3A66'; g.beginPath(); g.roundRect(1582, 318, 78, 24, 12); g.fill(); g.fillStyle = '#BFF4FF'; g.font = `800 13px ${WIDE}`; g.fontStretch = 'expanded'; g.fillText('STEREO', 1590, 335);
+  g.fillStyle = '#0B3A66'; g.beginPath(); g.roundRect(1582, 318, 92, 24, 12); g.fill(); g.fillStyle = '#BFF4FF'; g.font = `800 13px ${WIDE}`; g.fontStretch = 'expanded'; g.fillText('STEREO', 1591, 335);
   // LCD play state glyph + flash on landing
   ico(g, d > 0 ? 'note' : 'play', 1700, 330, 1, '#0B3A66');
   if (d > 0 && d < 0.3) { g.fillStyle = `rgba(255,255,255,${0.6 * (1 - d / 0.3)})`; g.fillRect(1292, 232, 476, 130); }
@@ -234,7 +234,7 @@ function world(g, t) {
   sparkle(g, 312 + 40 * Math.sin(t * 1.3), 54, 16 * (0.5 + 0.5 * Math.sin(t * 7)), 0.9);
   // hero plane: chrome orbit ring (back), pedestal, buttons, Moovi, ring (front)
   plane(g, c, 1);
-  const RX = 430, RY = 66, RCY = 846, ringA = (a0, a1) => {
+  const RX = 318, RY = 58, RCY = 856, ringA = (a0, a1) => {
     g.save(); g.lineCap = 'round';
     g.lineWidth = 22; g.strokeStyle = '#123050'; g.beginPath(); g.ellipse(960, RCY, RX, RY, -0.04, a0, a1); g.stroke();
     g.lineWidth = 18; g.strokeStyle = chromeGrad(g, RCY - RY - 10, RCY + RY + 10); g.beginPath(); g.ellipse(960, RCY, RX, RY, -0.04, a0, a1); g.stroke();
@@ -243,13 +243,24 @@ function world(g, t) {
   };
   ringA(Math.PI, Math.PI * 2);
   // prev / next gel balls
-  gelBall(g, 690, 868, 40, GEL.lime); ico(g, 'prev', 690, 870, 1.05);
-  gelBall(g, 1230, 868, 40, GEL.tang); ico(g, 'next', 1230, 870, 1.05);
   // pedestal (squishes on the landing)
   const psq = d > 0 ? 1 - 0.2 * Math.exp(-d * 7) * Math.cos(d * 26) : 1 - 0.05 * smooth(inv(35.2, 35.46, t)) * (1 - smooth(inv(35.46, 35.56, t)));
   g.save(); g.translate(960, 810); g.scale(1 + (1 - psq) * 0.35, psq); g.drawImage(S.ped, -310, -70); g.restore();
+  // glossy floor reflection of the pedestal (fading)
+  g.save(); g.translate(960, 1010); g.scale(1, -0.55 * psq); g.globalAlpha = 0.22; g.drawImage(S.ped, -310, -70); g.restore();
+  { const fr = g.createLinearGradient(0, 900, 0, 1080); fr.addColorStop(0, 'rgba(225,246,255,0)'); fr.addColorStop(1, 'rgba(225,246,255,0.75)'); g.fillStyle = fr; g.fillRect(560, 900, 800, 180); }
+  gelBall(g, 626, 962, 36, GEL.lime); ico(g, 'prev', 626, 964, 0.95);
+  gelBall(g, 1294, 962, 36, GEL.tang); ico(g, 'next', 1294, 964, 0.95);
   // ripples on the pedestal surface + the glow ring lights up
   if (d > 0 && d < 0.9) for (let i = 0; i < 3; i++) { const k = clamp((d - i * 0.09) / 0.7); if (k <= 0 || k >= 1) continue; g.strokeStyle = `rgba(255,255,255,${0.8 * (1 - k)})`; g.lineWidth = 3 * (1 - k) + 1; g.beginPath(); g.ellipse(960, 810, 40 + 220 * E.out(k), 8 + 42 * E.out(k), 0, 0, Math.PI * 2); g.stroke(); }
+  // burst of bubbles from the pedestal on the landing
+  if (d > 0) for (let i = 0; i < 18; i++) {
+    const k = d - rand(i, 81) * 0.25; if (k <= 0) continue;
+    const sd = rand(i, 82) < 0.5 ? -1 : 1, vx = sd * (300 + rand(i, 85) * 700), vy = 380 + rand(i, 83) * 520, r = 10 + rand(i, 84) * 30;
+    const x = 960 + vx * k * Math.exp(-k * 0.8), y = 800 - vy * k + 160 * k * k;
+    g.globalAlpha = clamp(1.6 - k * 1.2); g.drawImage(S.bub, x - r, y - r, r * 2, r * 2);
+  }
+  g.globalAlpha = 1;
   // Moovi's shadow on the pedestal
   const air = clamp(-M.h.y / 150);
   g.save(); g.translate(960, 806); g.scale(1, 0.22); const sh = g.createRadialGradient(0, 0, 0, 0, 0, 170 * (1 - 0.35 * air)); sh.addColorStop(0, `rgba(4,50,120,${0.5 * (1 - air * 0.6)})`); sh.addColorStop(1, 'rgba(4,50,120,0)'); g.fillStyle = sh; g.fillRect(-200, -200, 400, 400); g.restore();
@@ -264,13 +275,6 @@ function world(g, t) {
   sparkle(g, 960 - 44 * ANCHOR.s * 0.5, 590 + (M.g.body.y - 40) * ANCHOR.s + M.h.y, 14 * (0.5 + 0.5 * Math.sin(t * 6 + 2)), 0.8);
   ringA(0, Math.PI);
   for (let i = 0; i < 3; i++) { const a = t * 1.4 + i * 2.1, x = 960 + Math.cos(a) * RX, y = RCY + Math.sin(a) * RY; if (Math.sin(a) > -0.2) sparkle(g, x, y - 4, 18 * (0.6 + 0.4 * Math.sin(t * 11 + i)), 0.9); }
-  // burst of bubbles from the pedestal on the landing
-  if (d > 0) for (let i = 0; i < 18; i++) {
-    const k = d - rand(i, 81) * 0.25; if (k <= 0) continue;
-    const vx = (rand(i, 82) - 0.5) * 900, vy = 380 + rand(i, 83) * 520, r = 10 + rand(i, 84) * 30;
-    const x = 960 + vx * k * Math.exp(-k * 0.8), y = 800 - vy * k + 160 * k * k;
-    g.globalAlpha = clamp(1.6 - k * 1.2); g.drawImage(S.bub, x - r, y - r, r * 2, r * 2);
-  }
   g.globalAlpha = 1;
   // front plane: sharp bubbles + big defocused ones at the edges (clear of the caption corner)
   plane(g, c, 1.25);
@@ -290,7 +294,7 @@ function render(ctx, t, api) {
   const [B, bg] = layer('y2k-b'); bg.clearRect(0, 0, W, H); api.renderScene('vaporui', bg, t);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (t >= T1 - 0.03) { ctx.drawImage(B, 0, 0); return; }
-  const k = inv(TX, T1 - 0.03, t), fy = lerp(H + 170, -230, E.inOut(k)), rimA = 1 - smooth(inv(T1 - 0.12, T1 - 0.03, t));
+  const k = inv(TX, T1 - 0.03, t), fy = lerp(H + 240, 150, bez(0.2, 0.15, 0.7, 0.95)(k)), rimA = 1 - smooth(inv(T1 - 0.12, T1 - 0.03, t));
   // the foam region: everything below the front + a row of bubbles along it
   const region = new Path2D(); region.rect(0, fy, W, H - fy + 2);
   const front = [];
@@ -298,9 +302,9 @@ function render(ctx, t, api) {
   ctx.save(); ctx.clip(region); ctx.drawImage(B, 0, 0); ctx.restore();
   // lone bubbles ahead of the front: lenses holding the next style (magnified)
   const lone = [];
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 11; i++) {
     const st = rand(i, 94) * 0.35, kk = clamp((k - st) / (1 - st)); if (kk <= 0) continue;
-    const fromPed = i < 6, r = (fromPed ? 22 : 30) + rand(i, 95) * 60 * (0.6 + kk);
+    const fromPed = i < 5, r = (fromPed ? 16 : 22) + rand(i, 95) * 38 * (0.6 + kk);
     const x0 = fromPed ? 960 + (rand(i, 96) - 0.5) * 480 : rand(i, 96) * W, y0 = fromPed ? 800 : H + r;
     const y = y0 - kk * (y0 + 300) * (0.9 + rand(i, 97) * 0.5), x = x0 + noise1(t * 2 + i, 98) * 40;
     if (y < fy - r * 0.2 && y > -r) lone.push([x, y, r]);

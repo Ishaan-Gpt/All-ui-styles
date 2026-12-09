@@ -40,7 +40,18 @@ inside every bubble is the next style (lone bubbles ahead of the front magnify i
 foam closes over the frame and the rims fade to vaporui at T (BUILT).
 
 ## Taste defaults for the owner's yes
-Sky #2E9BE6 -> #8FD6F5 -> #EAF9FF, pinstripes white 26%; gel aqua #0A6FD6/#2FA6F2/#9BE7FF, lime #3E9A0A/#7DD321/
+Sky #1374CF -> #64C2F2 -> #EAF9FF, pinstripes white 26%; gel aqua #0A6FD6/#2FA6F2/#9BE7FF, lime #3E9A0A/#7DD321/
 #E2FF9E, tangerine #D25A00/#FF9A1F/#FFE0A0, grape, pink; chrome sky/horizon gradient; LCD #BDF3FF -> #7FD6F0 with
 #0B3A66 segments; Moovi gel aqua (ice white at thin edges, #2E9FE6 deep), chrome halo. Archivo expanded italic,
 Inter Tight, JetBrains Mono. Hop: crouch 35.25, take-off 35.5, land on the beat at 36.0, back at ANCHOR 36.85.
+
+## Scores (self-check)
+Loop 1 (34.5-37.1 sheet + 36.38 full res): labels collided with the wordmark, thin gel parts ghostly, hands read as
+chrome when near the halo, the orbit ring crossed the buddy list, landing bubbles covered his eyes, foam finished at
+37.3 (dead 0.15 s). Fixed: label shift, alpha floor 0.72 + more saturated thin gel, halo test dh < 0.012, ring 318x58,
+prev/next balls moved below, burst behind him and sideways, floor reflection, foam timed to close at 37.44.
+Loop 2 scores: 1* gel buttons 8 · 2* gel-candy Moovi + chrome halo 9 · 3* chrome 8 · 4 pinstripes 8 · 5 plastic panels 8 ·
+6 LCD 8 · 7 equaliser 8 · 8 playlist 8 · 9 buddies 7 · 10 bubbles 3 depths 7 · 11 motion 8 · 12 type 8.
+Lowest: buddies, bubbles (7).
+Transition checked at 36.95/37.1/37.2/37.3/37.38/37.44/37.46/37.5 against the real vaporui: no fog/black frames, one
+Moovi (split by the foam front at the same place and size), exact at 37.47.

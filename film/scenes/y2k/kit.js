@@ -95,7 +95,7 @@ export function bakeBokeh(S = 128) {
 }
 export function bakeSky() {
   const w = 2400, h = 1500, c = new OffscreenCanvas(w, h), g = c.getContext('2d');
-  const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#1F86DA'); s.addColorStop(0.42, '#64C2F2'); s.addColorStop(0.75, '#B8E9FB'); s.addColorStop(1, '#EAF9FF');
+  const s = g.createLinearGradient(0, 0, 0, h); s.addColorStop(0, '#1374CF'); s.addColorStop(0.42, '#64C2F2'); s.addColorStop(0.75, '#B8E9FB'); s.addColorStop(1, '#EAF9FF');
   g.fillStyle = s; g.fillRect(0, 0, w, h);
   // light from the top-left: soft beams
   g.save(); g.globalCompositeOperation = 'lighter';

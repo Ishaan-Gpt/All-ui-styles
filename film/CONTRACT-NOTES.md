@@ -13,17 +13,17 @@ Format:
 ### 01 neobrutal + 02 skeuo (builder 1)
 - 01 neobrutal -> 02 skeuo [3.9, 4.5): CARD-STAMP WINDOWS: six neobrutal cards (thick ink border, hard offset shadow,
   impact ticks) slam down one after another (55 ms apart) in a bento layout, each a window onto skeuo at its exact
-  place; the cards over Moovi land last with their content held still, then the ink gutters close and the shadows fall
-  to zero on T. No other transition may stamp, slam or deal cards/tiles/panels in as windows onto the next style (no
+  place; one tall centre card over all of Moovi lands last with its content held still (he swaps in one frame), then the
+  full skeuo frame lies under the cards, the ink borders and shadows are gone by 4.33. No other transition may stamp, slam or deal cards/tiles/panels in as windows onto the next style (no
   bento/grid-of-windows reveal).
 - 02 skeuo -> 03 glass [6.9, 7.5): CONDENSATION BLOOM: Moovi's breath fog spreads off his glass dome over the whole
   frame as an fbm-edged condensation front with beaded droplets riding its edge; behind the front is the next style.
   No other transition may use fog, breath, condensation, frost or mist spreading as a mask.
 - Render from: neobrutal valid from 1.5 (opens film 1, lit on frame 1, upper third calm to 3.25; reaches ANCHOR at
   3.95). skeuo valid from 3.9 (camera at ANCHOR until 4.5, back on ANCHOR from 6.86).
-- Perf (SwiftShader): neobrutal + skeuo sweep 1.5-7.5 @0.05: mean 143 ms, p95 252, max 382. skeuo alone 4.5-7.5:
-  mean 199, max 327; bloom window 6.5-7.5 with the real glass scene: mean 367, max 576 (glass dominates; skeuo skips
-  its own render once the front has passed every pixel). skeuo uses moovigl (glass shade, key 'skeuo', scale 0.66).
+- Perf (SwiftShader): neobrutal + skeuo sweep 1.5-7.5 @0.05: mean 179 ms, p95 310, max 590 (after fix round 1). skeuo alone 4.5-7.5:
+  mean 212, max 465; bloom window 6.6-7.5 with the real glass scene: mean 316, max 501 (glass dominates; skeuo skips
+  its own render once the front has passed every pixel). skeuo uses moovigl (glass shade, key 'skeuo', scale 0.85).
 - Taste defaults for the owner's yes: neobrutal cream #FFF3DC, lemon #FFE14D, bubblegum #FF8FC7, mint #7DE3B8, sky
   #8EC2FF, ink #121015; Bricolage Grotesque 800 / Archivo 800 / Inter Tight / JetBrains Mono; punch on the beat at 3.5.
   skeuo walnut, tan leather, brass #C89A40, brushed aluminium, legal-pad yellow; Fraunces + Instrument Serif italic;
@@ -60,8 +60,8 @@ Format:
   front, so one Moovi is ever visible). No other transition may use cast shadows (long, hard or soft) as the reveal
   mask, or a diagonal 45-degree front sweep.
 - Valid from: liquidmetal 12.9 (ANCHOR at 13.5, camera moving linearly through T0), flat 15.9 (ANCHOR at 16.5).
-- Perf (headless SwiftShader): liquidmetal + flat sweep 13.5-19.4 @0.1: mean 152 ms, p95 360, max 482 (tide frames);
-  with neumorph and clay 12.9-19.5: mean 201, max 482. Flat alone: mean 32 ms. liquidmetal uses moovigl (key 'lm',
+- Perf (headless SwiftShader, after judge fixes): neumorph + liquidmetal + flat + clay, 12.9-19.5 @0.1: mean 181 ms,
+  p95 416, max 474 (tide frames). Flat alone: mean 32 ms. liquidmetal uses moovigl (key 'lm',
   chrome shade, scale 0.75) and two WebGL2 contexts of its own (1920x1080 scissored chrome passes; 960x540 tide).
 - Taste defaults for the owner's yes: liquidmetal = graphite studio #07090D-#141922, cold sheen #8FB4E6, softbox
   #F4F8FF, one procedural ENV for all chrome; Anton chrome plate "MERCURA", Inter Tight UI, JetBrains Mono numbers,
@@ -110,3 +110,23 @@ Format:
   #8ED0F5, greys #4F5B6E / #8A96A8, window-light gobo from the top-left, press on 11.5 (beat) then detents on 11.6/11.76/11.92/12.08.
   Copy used: Plaza, Tovel Nights, Brisk & Kelo, Nimo Bay, Haven, Nimo.
 - Integrator ruling (wave 1): 04 neumorph's "mould" (Moovi presses into the surface, metal fills the mould, the rim widens) is a fill-and-widen, not a UI element growing into the frame; it stands beside 09's container transform. Future transitions may not use a mould/cast/fill-a-cavity device either.
+
+### Builder 6: 11 rawweb + 12 y2k
+- 11 rawweb -> 12 y2k [33.9, 34.5): INTERLACED LOAD: the y2k frame arrives like an interlaced GIF over a modem: four
+  row passes sweep top to bottom (4 px rows; pass 1 every 8th row replicated 32 px down, then 16, 8, 4), the raw page
+  stays legible below the pass-1 front, the status bar reads "Loading ... y2k.html", the frame is exact from 34.475.
+  No other transition may load the next frame progressively (interlaced row passes, progressive refinement, top-to-
+  bottom image loading or scanline-by-scanline arrival).
+- 12 y2k -> 13 vaporui [36.9, 37.5): BUBBLE FOAM: gel bubbles rush up from the play pedestal and the bottom edge; the
+  foam front (a row of overlapping bubbles over a filled region) climbs the frame with vaporui inside, lone bubbles
+  ahead of it are lenses magnifying vaporui 1.22x, iridescent rims and glints fade over the last 0.1 s, exact at 37.47.
+  No other transition may use bubbles, foam, froth or rising circles/lenses as the mask.
+- Valid from: rawweb 30.9 (ANCHOR, camera still at z 1 until 31.5, back on ANCHOR from 33.88); y2k 33.9 (ANCHOR, camera
+  still until 34.5, back on ANCHOR from 36.86).
+- Perf (headless SwiftShader, rawweb+y2k+vaporui, sweep 30.9-37.5 @0.05): mean 98 ms, p95 274, max 377. rawweb+y2k
+  alone 31.5-37.45: mean 77, max 277. y2k uses moovigl (gel shade, key 'y2k', scale 0.6).
+- Taste defaults for the owner's yes: rawweb = browser defaults (#FFF page, #C0C0C0 chrome/frame, link #0000EE,
+  visited #551A8B, navy #000080, hazard #FFCC00), system serif (Times New Roman / Liberation Serif), Arial chrome,
+  Courier counter, beige CRT #D8D0BC; Submit on the beat 32.5, row snaps in 33.1. y2k = aqua sky #1374CF -> #EAF9FF with
+  white pinstripes, gels aqua/lime/tangerine/grape/pink, chrome sky-horizon gradient, LCD #D6FAFF -> #7FD6F0, Archivo
+  expanded italic + Inter Tight + JetBrains Mono; hop lands on the beat at 36.0. Full lists in notes/rawweb.md, notes/y2k.md.
