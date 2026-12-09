@@ -63,3 +63,14 @@ Walnut #4A2A17-#7C4A2C, tan leather #70381E, header leather #3A1E12, thread #EAD
 #CED2D6-#A8ACB1, legal pad #FBF0B4, ink #1D2B58, ember #E8603C. Fonts: Fraunces 600 (debossed labels, header italic),
 Instrument Serif italic (handwriting), Inter Tight 600 (buttons), JetBrains Mono (odometer, VU). TAPE on at 5.0, the
 tick at 5.5, fog 5.5-5.9, "hi" 6.0-6.55, bloom 6.9-7.5 (radius ~ k^2).
+
+## Fix round (judge wave 1: 7.2; craft 8, Moovi 7, depth 8, motion 6, finish 7)
+- Glass edge: moovigl at 0.85 scale (was 0.66), so the arms and feet are smooth; contact shadows (multiply) where his
+  feet meet the leather, plus one under the whole dome.
+- "hi": the fog is denser and whiter; the wipe now has a bright beaded lip of pushed-aside water on both sides, and
+  three drips run down from the strokes after writing (6.5-6.85). The fog covers his eyes only from 6.82.
+- App chrome: the leather header is fixed to the screen (the desk moves under it), so it is never clipped.
+- Motion: a deeper push (1.12, toward the dial) and back to ANCHOR by 6.86.
+- Bloom: the front is taller (y x0.68), so the brass halo and the body swap together (whole figure swapped by ~7.12).
+Scores after the fix: 1 glass Moovi 8 | 11 chrome 9 | 13 action 8 | 12 depth 8.
+Perf: skeuo alone 4.5-7.5 @0.1: mean 212, max 465. Bloom window with glass (6.6-7.5 @0.05): mean 316, max 501.

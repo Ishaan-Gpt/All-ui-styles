@@ -54,8 +54,8 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
 
 // ---------------------------------------------------------------- camera
 function cam(t) {
-  const z = Math.exp(kf(t, [[T0, 0], [5.75, Math.log(1.085), bez(0.45, 0, 0.3, 1)], [6.86, 0, bez(0.5, 0, 0.25, 1)]]));
-  const fx = kf(t, [[T0, 960], [5.75, 1012, bez(0.45, 0, 0.3, 1)], [6.86, 960, bez(0.5, 0, 0.25, 1)]]);
+  const z = Math.exp(kf(t, [[T0, 0], [5.75, Math.log(1.12), bez(0.45, 0, 0.3, 1)], [6.86, 0, bez(0.5, 0, 0.25, 1)]]));
+  const fx = kf(t, [[T0, 960], [5.75, 1030, bez(0.45, 0, 0.3, 1)], [6.86, 960, bez(0.5, 0, 0.25, 1)]]);
   const fy = kf(t, [[T0, 540], [5.75, 556, bez(0.45, 0, 0.3, 1)], [6.86, 540, bez(0.5, 0, 0.25, 1)]]);
   return { z, fx, fy };
 }
@@ -113,12 +113,12 @@ const DROPS = []; let MAXF = 1e9;
 const MC = { x: 960, y: 580 };
 function fieldAt(x, y) {
   const i = clamp(Math.round(x / 8), 0, NW - 1), j = clamp(Math.round(y / 8), 0, NHh - 1);
-  return Math.hypot(x - MC.x, (y - MC.y) * 0.82) + NF[j * NW + i] * 210;
+  return Math.hypot(x - MC.x, (y - MC.y) * 0.68) + NF[j * NW + i] * 210;
 }
 
 // ---------------------------------------------------------------- pieces
 function header(g, c, t) {
-  applyCam(g, c, 1, t);
+  g.setTransform(1, 0, 0, 1, 0, 0); // app chrome: fixed to the screen while the desk moves under it
   g.drawImage(B.header, -120, -30);
   // debossed title
   g.font = `italic 500 42px ${FONT.fraunces}`; g.textAlign = 'center';
@@ -230,6 +230,13 @@ function mooviArt(ctx, c, t) {
   ctx.globalCompositeOperation = 'lighter'; ctx.translate(18, 0);
   sg = ctx.createRadialGradient(0, 0, 2, 0, 0, 70); sg.addColorStop(0, 'rgba(255,232,170,0.55)'); sg.addColorStop(0.4, 'rgba(255,200,120,0.22)'); sg.addColorStop(1, 'rgba(255,190,110,0)'); ctx.fillStyle = sg; ctx.fillRect(-80, -80, 160, 160);
   ctx.restore();
+  // contact shadow where his glass feet meet the leather
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  for (const [fx, rx, a] of [[960, 120, 0.45], [886, 40, 0.75], [1042, 40, 0.75]]) {
+    ctx.save(); ctx.translate(fx + 6, 800); ctx.scale(1, 0.2); const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+    cg.addColorStop(0, `rgba(40,18,6,${a})`); cg.addColorStop(1, 'rgba(40,18,6,0)'); ctx.fillStyle = cg; ctx.fillRect(-rx, -rx, rx * 2, rx * 2); ctx.restore();
+  }
+  ctx.restore();
   // refraction: what is behind him, magnified and pulled through the dome
   const S = toScreen(c, ANCHOR.x, ANCHOR.y + geo.body.y * ANCHOR.s), mag = 1.13;
   const LW = 660, LH = 920, OX = 330, OY = 560;
@@ -247,26 +254,34 @@ function mooviArt(ctx, c, t) {
   ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 14; i++) { const bx = rnd2(i, 1) * 90 - 45, by = rnd2(i, 2) * 80 - 40, br = 0.5 + rnd2(i, 3) * 1.1; ctx.beginPath(); ctx.arc(bx, by + geo.body.y, br, 0, 7); ctx.fill(); }
   ctx.restore();
   // the glass itself (raymarched)
-  const gl = mooviGL({ t, w: LW, h: LH, ppu: ANCHOR.s, cx: OX, cy: OY, geom: geo, life, shade: GLASS, scale: 0.66, handZ: [0, handZ], key: 'skeuo' });
+  const gl = mooviGL({ t, w: LW, h: LH, ppu: ANCHOR.s, cx: OX, cy: OY, geom: geo, life, shade: GLASS, scale: 0.85, handZ: [0, handZ], key: 'skeuo' });
   applyCam(ctx, c, 1, t);
   ctx.drawImage(gl, ANCHOR.x - OX, ANCHOR.y - OY, LW, LH);
   // breath fog on the glass, "hi" wiped through it by his fingertip
-  const f = fogK(t), spread = smooth(inv(6.72, 6.92, t));
+  const f = fogK(t), spread = smooth(inv(6.82, 6.94, t));
   if (f > 0.001) {
     const [fc, fg] = layer('sk-fog', LW, LH); fg.clearRect(0, 0, LW, LH);
     fg.translate(OX, OY); fg.scale(ANCHOR.s, ANCHOR.s);
     const fr = lerp(30, 34, f) + spread * 70;
-    const rgF = fg.createRadialGradient(0, 24 + geo.body.y, 4, 0, 24 + geo.body.y, fr); rgF.addColorStop(0, `rgba(236,244,250,${0.72 * f})`); rgF.addColorStop(0.7, `rgba(230,240,248,${0.55 * f})`); rgF.addColorStop(1, 'rgba(230,240,248,0)');
+    const rgF = fg.createRadialGradient(0, 24 + geo.body.y, 4, 0, 24 + geo.body.y, fr); rgF.addColorStop(0, `rgba(240,246,251,${0.86 * f})`); rgF.addColorStop(0.75, `rgba(234,242,249,${0.74 * f})`); rgF.addColorStop(1, 'rgba(230,240,248,0)');
     fg.fillStyle = rgF; fg.fillRect(-110, -120, 220, 220);
     const rr = rng(77); fg.fillStyle = `rgba(255,255,255,${0.55 * f})`;
     for (let i = 0; i < 70; i++) { const a = rr() * 6.283, d = Math.sqrt(rr()) * fr * 0.9; fg.beginPath(); fg.arc(Math.cos(a) * d, 24 + geo.body.y + Math.sin(a) * d * 0.9, 0.35 + rr() * 0.9, 0, 7); fg.fill(); }
     fg.globalCompositeOperation = 'destination-in'; fg.fillStyle = '#fff'; fg.fill(mooviPath(geo));
     const wk = writeK(t);
     if (wk > 0) {
-      fg.globalCompositeOperation = 'destination-out'; fg.lineCap = 'round'; fg.lineJoin = 'round'; fg.lineWidth = 4.6; fg.strokeStyle = '#000';
-      fg.setLineDash([wk * HITOT, 999]); fg.beginPath();
-      let first = true; for (const s of HI) { fg.moveTo(s[0][0], s[0][1] + geo.body.y); for (let i = 1; i < s.length; i++) fg.lineTo(s[i][0], s[i][1] + geo.body.y); }
-      fg.stroke(); fg.setLineDash([]);
+      const hiPath = new Path2D(); for (const st of HI) { hiPath.moveTo(st[0][0], st[0][1] + geo.body.y); for (let i = 1; i < st.length; i++) hiPath.lineTo(st[i][0], st[i][1] + geo.body.y); }
+      fg.lineCap = 'round'; fg.lineJoin = 'round'; fg.setLineDash([wk * HITOT, 999]);
+      // the water pushed aside by the finger: a beaded bright lip either side of the wipe
+      fg.globalCompositeOperation = 'source-atop'; fg.lineWidth = 8.4; fg.strokeStyle = 'rgba(255,255,255,0.95)'; fg.stroke(hiPath);
+      fg.globalCompositeOperation = 'destination-out'; fg.lineWidth = 5.6; fg.strokeStyle = '#000'; fg.stroke(hiPath); fg.setLineDash([]);
+      // drips run down from the bottoms of the strokes once written
+      const dk = smooth(inv(6.5, 6.85, t));
+      if (dk > 0) for (const [dx, l] of [[-15, 13], [-2, 9], [9, 15]]) {
+        const y0 = 41 + geo.body.y, y1 = y0 + l * dk;
+        fg.lineWidth = 1.6; fg.beginPath(); fg.moveTo(dx, y0); fg.lineTo(dx, y1); fg.stroke();
+        fg.globalCompositeOperation = 'source-over'; fg.fillStyle = 'rgba(255,255,255,0.9)'; fg.beginPath(); fg.arc(dx, y1 + 0.8, 1.3, 0, 7); fg.fill(); fg.globalCompositeOperation = 'destination-out';
+      }
     }
     fg.globalCompositeOperation = 'source-over';
     ctx.drawImage(fc, ANCHOR.x - OX, ANCHOR.y - OY, LW, LH);
@@ -312,7 +327,7 @@ function bloom(ctx, t, api) {
   const [mc, mg] = layer('sk-mask', NW, NHh), [bc, bg] = layer('sk-band', NW, NHh);
   const mi = mg.createImageData(NW, NHh), bi = bg.createImageData(NW, NHh), md = mi.data, bd = bi.data;
   for (let j = 0; j < NHh; j++) for (let i = 0; i < NW; i++) {
-    const x = i * 8 + 4, y = j * 8 + 4, v = Math.hypot(x - MC.x, (y - MC.y) * 0.82) + NF[j * NW + i] * 210 - R, p = (j * NW + i) * 4;
+    const x = i * 8 + 4, y = j * 8 + 4, v = Math.hypot(x - MC.x, (y - MC.y) * 0.68) + NF[j * NW + i] * 210 - R, p = (j * NW + i) * 4;
     md[p] = md[p + 1] = md[p + 2] = 255; md[p + 3] = clamp(-v / 22) * 255;
     const band = v > -24 && v < 120 ? (v < 0 ? 1 + v / 24 : 1 - v / 120) : 0;
     bd[p] = 236; bd[p + 1] = 242; bd[p + 2] = 247; bd[p + 3] = band * band * 0.55 * 255;

@@ -26,14 +26,14 @@ let P = null; // baked patterns
 const eA = bez(0.3, 0.35, 0.55, 1);
 function cam(t) {
   let z, fx, fy;
-  if (t < 3.3) { const k = eA(inv(T0, 3.3, t)); z = logScale(0.62, 0.745, k); fy = lerp(262, 328, k); fx = lerp(948, 985, k); }
+  if (t < 3.3) { const k = eA(inv(T0, 3.3, t)); z = logScale(0.62, 0.745, k); fy = lerp(196, 328, k); fx = lerp(948, 985, k); }
   else if (t < TP) { const k = E.inOut(inv(3.3, TP, t)); z = logScale(0.745, 0.732, k); fy = lerp(328, 334, k); fx = 985; }
   else { const k = E.out(inv(TP, 3.95, t)); z = logScale(0.732, 1, k); fy = lerp(334, 540, k); fx = lerp(985, 960, k); }
   const d = t - TP, sh = d > 0 ? Math.exp(-d * 13) : 0;
   return { z, fx, fy, sx: 16 * sh * Math.sin(d * 71), sy: 11 * sh * Math.sin(d * 59 + 1), r: 0.010 * sh * Math.sin(d * 47) };
 }
 function applyCam(g, c, d = 1, t = 0) {
-  const zz = Math.pow(c.z, d), dr = (d - 1) * 60;
+  const zz = Math.pow(c.z, d), dr = (d - 1) * 260;
   g.setTransform(1, 0, 0, 1, 0, 0); g.translate(960 + c.sx * d, 540 + c.sy * d); g.rotate(c.r); g.scale(zz, zz);
   g.translate(-c.fx + dr * Math.sin(t * 0.9), -c.fy + dr * 0.5 * Math.cos(t * 0.7));
 }
@@ -107,14 +107,14 @@ function moovi(g, t, k) {
   const sl = inv(3.43, TP, t) * (1 - inv(3.56, 3.66, t));
   if (sl > 0) { g.strokeStyle = INK; g.lineCap = 'round'; g.lineWidth = 5 * u; for (let i = 0; i < 3; i++) { const yy = hy - 10 + i * 10; g.globalAlpha = 1; g.beginPath(); g.moveTo(hx - 22 - 28 * sl, yy); g.lineTo(hx - 22 - 8, yy); g.stroke(); } }
   // hard ink drop shadow (one direction for the whole page)
-  g.save(); g.translate(12 * u, 12 * u); g.fillStyle = INK; g.fill(body); g.lineWidth = h.T * 2 + 10 * u; g.strokeStyle = INK; g.stroke(ring); g.lineWidth = 10 * u; g.stroke(hp); g.fill(hp); g.restore();
+  g.save(); g.translate(17 * u, 17 * u); g.fillStyle = INK; g.lineJoin = 'round'; g.lineWidth = 13 * u; g.strokeStyle = INK; g.stroke(body); g.fill(body); g.lineWidth = h.T * 2 + 13 * u; g.stroke(ring); g.lineWidth = 13 * u; g.stroke(hp); g.fill(hp); g.restore();
   // halo: outline, then flat fill, knobs shaded with a flat ice crescent
-  g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = h.T * 2 + 10 * u; g.stroke(ring); g.lineWidth = 10 * u; g.stroke(hp);
+  g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = h.T * 2 + 13 * u; g.stroke(ring); g.lineWidth = 13 * u; g.stroke(hp);
   g.strokeStyle = ICE; g.lineWidth = h.T * 2; g.stroke(ring); g.fillStyle = ICE; g.fill(hp);
   for (const s of h.spokes) { g.save(); g.beginPath(); g.arc(s.x, s.y, h.knob, 0, 7); g.clip(); g.fillStyle = ICEB; g.fillRect(s.x - 9, s.y - 9, 18, 18); g.fillStyle = ICE; g.beginPath(); g.arc(s.x - 2.2, s.y - 2.4, h.knob, 0, 7); g.fill(); g.restore(); }
   g.save(); g.beginPath(); g.arc(h.x, h.y, h.hub, 0, 7); g.fillStyle = LEMON; g.fill(); g.lineWidth = 4 * u; g.strokeStyle = INK; g.stroke(); g.restore();
   // body: outline (stroked fat then covered, so seams vanish), ice fill, flat crescent + halftone screen
-  g.lineWidth = 10 * u; g.strokeStyle = INK; g.stroke(body); g.fillStyle = ICE; g.fill(body);
+  g.lineWidth = 13 * u; g.strokeStyle = INK; g.stroke(body); g.fillStyle = ICE; g.fill(body);
   g.save(); g.clip(body);
   g.fillStyle = ICEB; g.fillRect(-140, -80, 300, 160);
   const pat = g.createPattern(P.half, 'repeat'); pat.setTransform(new DOMMatrix().scale(u, u).rotate(20)); g.fillStyle = pat; g.globalAlpha = 0.75; g.fillRect(-140, -80, 300, 160); g.globalAlpha = 1;
@@ -213,7 +213,7 @@ function page(g, c, t) {
   });
   // ---- centre: the disc Moovi stands in front of ----
   lift(g, 960, 560, () => {
-    g.fillStyle = INK; g.beginPath(); g.arc(974, 574, 300, 0, 7); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(984, 584, 300, 0, 7); g.fill();
     g.beginPath(); g.arc(960, 560, 300, 0, 7); g.fillStyle = SKY; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
     g.save(); g.clip(); g.fillStyle = g.createPattern(P.stripe, 'repeat'); g.globalAlpha = 0.1; g.fillRect(600, 200, 800, 800); g.restore();
     g.save(); g.setLineDash([14, 12]); g.lineDashOffset = t * 40; g.lineWidth = 3; g.strokeStyle = INK; g.beginPath(); g.arc(960, 560, 344, 0, 7); g.stroke(); g.restore();
@@ -272,9 +272,9 @@ function page(g, c, t) {
 }
 
 function front(g, c, t, hand) {
-  applyCam(g, c, 1.08, t);
+  applyCam(g, c, 1.12, t);
   // starburst sticker, turning
-  g.save(); g.translate(1262, 150); g.rotate(0.25 * Math.sin(t * 1.6) + (t > TP ? 0.6 * Math.exp(-(t - TP) * 4) * Math.sin((t - TP) * 18) : 0));
+  g.save(); g.translate(708, 252); g.scale(0.78, 0.78); g.rotate(0.25 * Math.sin(t * 1.6) + (t > TP ? 0.6 * Math.exp(-(t - TP) * 4) * Math.sin((t - TP) * 18) : 0));
   g.fillStyle = INK; star(g, 8, 8, 86, 14, 0.78); g.fill(); star(g, 0, 0, 86, 14, 0.78); g.fillStyle = LEMON; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke();
   tx(g, '100%', 0, -4, `900 34px ${FONT.wide}`, INK, 'center'); tx(g, 'LOUD', 0, 28, `800 22px ${FONT.mono}`, INK, 'center', 3); g.restore();
   // smiley
@@ -285,10 +285,10 @@ function front(g, c, t, hand) {
   // PLONK! on impact
   const pk = E.outBack(inv(TP - 0.01, TP + 0.14, t)) * (1 - E.in(inv(3.82, 3.94, t)));
   if (pk > 0.001) {
-    g.save(); g.translate(1248, 468); g.rotate(-0.12 + 0.05 * Math.sin(t * 30) * Math.exp(-(t - TP) * 6)); g.scale(pk, pk);
-    g.fillStyle = INK; star(g, 9, 9, 104, 16, 0.66); g.fill(); star(g, 0, 0, 104, 16, 0.66); g.fillStyle = ORANGE; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
-    star(g, 0, 0, 68, 16, 0.75); g.fillStyle = LEMON; g.fill(); g.stroke();
-    tx(g, 'PLONK!', 0, 13, `900 38px ${FONT.wide}`, INK, 'center', 1); g.restore();
+    g.save(); g.translate(1176, 828); g.rotate(-0.12 + 0.05 * Math.sin(t * 30) * Math.exp(-(t - TP) * 6)); g.scale(pk, pk);
+    g.fillStyle = INK; star(g, 9, 9, 92, 16, 0.66); g.fill(); star(g, 0, 0, 92, 16, 0.66); g.fillStyle = ORANGE; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
+    star(g, 0, 0, 60, 16, 0.75); g.fillStyle = LEMON; g.fill(); g.stroke();
+    tx(g, 'PLONK!', 0, 12, `900 33px ${FONT.wide}`, INK, 'center', 1); g.restore();
   }
   // the cursor
   const cxp = kf(t, [[T0, 520], [2.2, 560], [2.42, 1752, E.inOut], [2.9, 1760], [3.3, 1880, E.inOut]]);
@@ -299,24 +299,34 @@ function front(g, c, t, hand) {
   g.translate(5, 5); g.fillStyle = INK; g.fill(ar); g.translate(-5, -5); g.fillStyle = PAPER; g.fill(ar); g.lineWidth = 3.5; g.lineJoin = 'round'; g.strokeStyle = INK; g.stroke(ar); g.restore();
   if (clk > 0.05) { g.save(); g.strokeStyle = INK; g.lineWidth = 4; g.lineCap = 'round'; g.globalAlpha = clk; for (let i = 0; i < 3; i++) { const a = -2.4 + i * 0.7; g.beginPath(); g.moveTo(cxp + Math.cos(a) * 20, cyp + Math.sin(a) * 20); g.lineTo(cxp + Math.cos(a) * 36, cyp + Math.sin(a) * 36); g.stroke(); } g.restore(); }
   // the foreground tape (faster plane)
-  applyCam(g, c, 1.14, t);
+  applyCam(g, c, 1.22, t);
   g.save(); g.translate(1300, 985); g.rotate(-0.06); g.fillStyle = INK; g.fillRect(-760 + 8, -32 + 8, 1900, 64);
   g.translate(0, 0); marquee(g, -t, -32, 64, ['NEW', 'LOUD', 'FRESH CUT', 'NEW'], PINK, INK, 170, -760, 1140, 30); g.restore();
+  // oversized stickers on the nearest plane, cropped by the frame (the lens is close to them)
+  applyCam(g, c, 1.38, t);
+  const pop = E.outBack(inv(TP + 0.06, TP + 0.26, t)), pop2 = E.outBack(inv(TP + 0.12, TP + 0.32, t));
+  if (pop > 0.001) {
+  g.save(); g.translate(1975, -30); g.scale(pop, pop); g.rotate(t * 0.35); g.fillStyle = INK; star(g, 14, 14, 170, 12, 0.74); g.fill(); star(g, 0, 0, 170, 12, 0.74); g.fillStyle = LEMON; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.arc(0, 0, 96, 0, 7); g.fillStyle = PINK; g.fill(); g.stroke(); g.restore();
+  g.save(); g.translate(2010, 1110); g.scale(pop2, pop2); g.fillStyle = INK; g.beginPath(); g.arc(16, 16, 165, 0, 7); g.fill(); g.beginPath(); g.arc(0, 0, 165, 0, 7); g.fillStyle = MINT; g.fill(); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = g.createPattern(P.stripe, 'repeat'); g.globalAlpha = 0.14; g.beginPath(); g.arc(0, 0, 160, 0, 7); g.fill(); g.globalAlpha = 1; g.restore();
+  }
 }
 
 // ---------------------------------------------------------------- transition: card-stamp windows
-const CARDS = [ // x, y, w, h, order, locked (content held still because Moovi is under it)
+const CARDS = [ // x, y, w, h, order, locked (content held still: the centre card carries the whole of Moovi)
   [1360, 0, 560, 620, 0, 0], [0, 0, 640, 520, 1, 0], [1360, 620, 560, 460, 2, 0], [0, 520, 640, 560, 3, 0],
-  [640, 0, 720, 430, 4, 1], [640, 430, 720, 650, 5, 1]];
-const TILT = [0.06, -0.05, -0.04, 0.05, -0.03, 0.025];
+  [640, 0, 720, 1080, 4, 1]];
+const TILT = [0.06, -0.05, -0.04, 0.05, -0.02];
 function stamp(ctx, t, api) {
   const [nc, ng] = layer('nb-next'); ng.clearRect(0, 0, W, H); api.renderScene(NEXT.neobrutal, ng, t);
-  const close = E.inOut(inv(4.27, 4.485, t));
+  const close = E.out(inv(4.235, 4.33, t));
   if (close >= 1) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nc, 0, 0); return; }
   const gut = 9 * (1 - close), bw = 5 * (1 - close), rad = 20 * (1 - close);
+  if (t >= 4.235) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(nc, 0, 0); ctx.restore(); } // all landed: gutters open onto skeuo, never back onto the page
   for (const [x, y, w, h, o, locked] of CARDS) {
-    const ti = TX + 0.02 + o * 0.055; if (t < ti) continue;
-    const k = E.in(inv(ti, ti + 0.12, t)), post = t - ti - 0.12;
+    const ti = TX + 0.02 + o * 0.05; if (t < ti) continue;
+    const k = E.in(inv(ti, ti + 0.1, t)), post = t - ti - 0.1;
     const bump = post > 0 ? Math.exp(-post * 16) * Math.cos(post * 38) : 0;
     const s = lerp(1.17, 1, k) * (1 - 0.018 * bump), rot = TILT[o] * (1 - k), lx = -40 * (1 - k), ly = -70 * (1 - k);
     const sh = lerp(36, 12, k) * (1 - close);

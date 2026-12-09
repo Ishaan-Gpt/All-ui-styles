@@ -61,3 +61,19 @@ show skeuo's Moovi exactly where the neobrutal one stands, so he is one figure c
 Weakest: depth at ANCHOR is mostly parallax between page, stickers and the front tape (the room of windows only shows
 in the wide opening); the watermark word is faint.
 Perf (SwiftShader sweep 1.5-7.5 every 0.05 with skeuo): mean 143 ms, p95 252, max 382 (the stamp window renders both).
+
+## Fix round (judge wave 1: 6.6; craft 8, Moovi 6, depth 6, motion 7, finish 6; transition 6)
+- Moovi: a 6.5 px ink outline at ANCHOR (13 px stroke covered by the fill) and a 17 px hard ink drop block under his
+  body and halo, the same language as the cards.
+- Title: the camera opens lower (focus y 196), so the browser tabs and URL sit under the title band (y > 340) for
+  1.5-3.25.
+- PLONK! moved into the empty gap below the disc, left of the chips; the "100% LOUD" badge left the marquee for the
+  empty corner beside the halo.
+- Depth at ANCHOR: parallax drift on the front planes x4, the front tape on plane 1.22, the disc raised (24 px block),
+  and two oversized stickers on a 1.38 plane, cropped by the frame corners, that slap in with the layout spring.
+- Transition: the two centre cards are now ONE tall card over all of Moovi, so he swaps in a single frame (never part
+  neobrutal, part skeuo). Once every card has landed (4.235) the full skeuo frame lies under them, so the gutters open
+  onto skeuo, never back onto the page; borders and shadows are gone by 4.33. No seam lines.
+Re-check: 1.5 3.6 4.05 4.15 4.25 4.3 4.4 4.48: one Moovi per frame, no seams, no black or grey frames.
+Scores after the fix: 3 Moovi made of the style 8 | 12 depth 8 | 7 stickers 8 | 14 calm zones 9.
+Perf (sweep 1.5-7.5 @0.05 with skeuo): mean 179 ms, p95 310, max 590.
