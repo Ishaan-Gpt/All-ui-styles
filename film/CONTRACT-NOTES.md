@@ -150,3 +150,44 @@ Format:
   Mono OSD; drag 37.92-38.95, wave 39.22-39.86. cyberhud cyan #3FF4FF, magenta #FF2E9A, yellow #FFE14D, smog #4A1450,
   JetBrains Mono + Archivo 800; lock 41.0, resolve 41.6, wave 41.75-42.55. Full lists in notes/vaporui.md and
   notes/cyberhud.md.
+
+### Builder 8: 15 fui + 16 terminal
+- 15 fui -> 16 terminal [45.9, 46.5): RADIAL GAUGE IRIS: the target brackets snap tight and the gauge rings behind the
+  hologram spin up, then a segmented FUI gauge ring (hot rim, counter-rotating teeth, tick ring, radius readouts)
+  opens from Moovi's chest out past every corner (R 0 -> 1300 by 46.42); inside it is the terminal 1:1, its teeth let
+  the terminal show just ahead of the edge. Not a fly-through (07's donut moves the camera through an object); this is
+  a flat circular mask growing from a point. No other transition may open the next style inside an expanding circle,
+  iris or concentric/segmented gauge ring.
+- 16 terminal -> 17 pixelui [48.9, 49.5): THE TERMINAL PRINTS THE NEXT FRAME: `play kelo` is typed and entered (48.88),
+  then the next scene is printed as terminal output row by row, top to bottom (one 18 px text row every 7.5 ms,
+  48.92-49.37); each fresh row first appears as coloured character cells (9x9 px quantised, cell grid visible) for
+  75 ms, then resolves to the real frame; a block cursor and a lit scan row race the print head. Pure next frame from
+  ~49.44. No other transition may print, type or scroll the next frame in as terminal/teletype output row by row or
+  show it as character cells (pixelation in general stays free).
+- Valid from: fui 42.9 (camera identity, Moovi front-on at ANCHOR until 44.0; back on ANCHOR from 45.86), terminal
+  45.9 (camera identity until 46.5, back on ANCHOR from 48.86; z 1.012 by 49.5 under the print, invisible).
+  Both composite their neighbour via api.renderScene. Note: pixelui.js failed to import when I last tested
+  ("Failed to fetch dynamically imported module"), so the print was checked against the placeholder.
+- Perf (headless SwiftShader, sweep 43.5-49.5 @0.05, fui + terminal): mean 150 ms, p95 232, max 276; 42.9-49.5 earlier
+  build: mean 128, max 240. No canvases allocated per frame (layer()).
+- Taste defaults for the owner's yes: fui field #03090C -> #0A1C22, amber #FF9A4A, hot #FFD6A8, teal #4FE3D6, alert red
+  #FF5040; Archivo extra-condensed caps + JetBrains Mono; scan 43.55-44.35, turntable 44.0-45.0, wave 45.05-45.8, push
+  to 1.065. Terminal "Fjord" scheme bg #0C1016, fg #C8D3DE, ice #7FC8E8 focus, green #9ECE84, yellow #E6C07B, red
+  #E06C75, magenta #C49BE3; JetBrains Mono 15/18 (9x18 cells); `moovi wave --hi` typed 46.62-47.32, Enter 47.5, wave
+  47.5-48.4, pull-back to 0.80 at 47.62. Full lists in notes/fui.md and notes/terminal.md.
+
+### Builder 10: 19 memphis + 20 bauhausui
+- 19 memphis -> 20 bauhausui [57.9, 58.5): SQUIGGLE LASSO: a fat ink squiggle with a pink offset echo is drawn by a lemon
+  pen ball as a closed loop round Moovi (57.9-58.14); the pen's swept sector opens the Bauhaus frame inside the loop,
+  then the loop is pulled outward (log growth) while its wiggle calms into a perfect compass circle and leaves the frame
+  by ~58.45. No other transition may use an expanding closed loop / iris (a drawn line, lasso or circle whose interior
+  is the next style), nor a pen-drawn clock sweep.
+- 20 bauhausui -> 21 editorial [60.9, 61.5): POINT, LINE, PLANE (Kandinsky): a red wooden point springs in at the left
+  edge (60.9), shoots into a full-height red line (61.0-61.1), and the line is dragged right across the frame
+  (61.09-61.47, bevelled, casting a shadow on the outgoing page), leaving the next style as the plane behind it. No
+  other transition may wipe with a straight full-height (or full-width) bar or rule dragged across the frame.
+- Valid from: memphis 54.9 (camera z = 1, Moovi at ANCHOR front-on, player paused), bauhausui 57.9 (ANCHOR, camera
+  still, wordmark shown as dashed outlines). Built against the editorial placeholder.
+- Perf (headless SwiftShader, sweep 55.5-61.48 @0.06 with both scenes): mean 92 ms, p95 158, max 196. memphis uses
+  moovigl (terrazzo shade, key 'mph', scale 0.6); bauhausui is pure 2D (no blur filters).
+- Taste defaults: see notes/memphis.md and notes/bauhausui.md (palettes, fonts, beat timings, copy).

@@ -33,7 +33,7 @@ depth: a holo-table floor grid, panels at several depths, and out-of-focus glass
 10. Numbers tick at a stepped 12 Hz, traces scroll, radar sweeps, highlight steps on the beat: life everywhere.
 11. Depth: back wall/grid (k 0.35), floor grid, Moovi + rings (k 1), panels (k 1.12), bars (k 1.2), out-of-focus
     foreground glass shapes (k 1.7) + a log camera push with a slight roll.
-12. Finish: bloom of the lines (half-res blur, additive), scanlines, slight chromatic fringe, vignette, grain.
+12. Finish: bloom of the lines (half-res blur, additive), scanlines, vignette, grain.
 13. Mocap trace of his wave: the right hand leaves a dotted, time-ticked trail with a GESTURE callout.
 
 ## Five ideas
@@ -54,4 +54,12 @@ SPECIMEN MV-08, HALO ASSY, OPTIC L/R, GEL CORE, MANIP R, PED L, KELO RIDGE. Scan
 the 45.0 beat), wave 45.05-45.8, camera push to 1.085 at 44.9 then back to ANCHOR by 45.86, iris 45.9-46.42.
 
 ## Self-check scores
-(see bottom; updated each loop)
+Loop 1 (first build): 1:8 2:6 (labels collided with knobs/arm) 3:8 4:8 5:7 6:6 (MV-08 hit TRACKING) 7:7 8:7 9:8 10:8
+11:6 (push cropped panels into the caption corner) 12:7 13:4 (trail invisible).
+Loop 2 (fixes: callout rows moved off the halo/arm, specimen block re-laid, sequence panel shortened, push reduced to
+1.065 so nothing enters the corner, strip chart added to the GESTURE callout, ring labels skip the timeline/corner):
+1 wire Moovi 9 (W) | 2 callouts 8 (W) | 3 density 9 (W) | 4 palette 9 | 5 hairlines 8 | 6 type 8 | 7 scan 7 |
+8 rings 8 | 9 emitter 8 | 10 life 9 | 11 depth 7 | 12 finish 8 | 13 mocap 7.
+Lowest: scan (7), depth (7, the back wall is quiet), mocap (7).
+Perf: sweep 43.5-49.5 @0.05 with terminal: mean 150 ms, p95 232, max 276. Valid from 42.9 (checked by direct render,
+and inside cyberhud's rain hand-over).

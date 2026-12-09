@@ -49,4 +49,12 @@ Copy: nimo@kelo, procs kelo/brisk/tovel/plaza/jellyd..., `moovi wave --hi`, `pla
 47.5, wave 47.5-48.4, `play kelo` 48.45-48.82, Enter 48.88, print 48.92-49.37. Pull-back to 0.84 at 47.6.
 
 ## Self-check scores
-(see bottom; updated each loop)
+Loop 1: 1:5 (eyes read as short gaps, halo a char salad) 2:9 3:8 4:8 5:8 6:8 7:8 8:7 9:8 10:5 (world barely
+visible) 11:6 12:9.
+Loop 2 (fixes: Moovi cells get inverse-video ice backgrounds so the silhouette is a filled shape; eyes on quadrant
+blocks (2x2 sub-cells) so they are round and tall with a white glint; the halo's ring and spokes drawn on a braille
+canvas; pull-back to 0.80 with a lit keyboard and desk; proc count set into the border):
+1 ASCII Moovi 8 (W) | 2 density 9 (W) | 3 shell story 8 (W) | 4 box drawing 8 | 5 braille graph 8 | 6 meters 8 |
+7 log 8 | 8 banner 7 | 9 cursor 8 | 10 world 7 | 11 glass 7 | 12 palette 9.
+Lowest: banner (7), world (7), glass reflection (7, very faint).
+Perf: in the shared sweep above (mean 150, max 276). Valid from 45.9 (checked by direct render and inside the iris).
