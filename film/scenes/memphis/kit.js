@@ -106,7 +106,7 @@ export function bakeWall(P) {
     const y = fy + 6 + Math.pow(r(), 1.25) * (1300 - fy), d = (y - fy) / 500, x = -240 + r() * 2400;
     const s = (2 + r() * 7) * (0.5 + d * 1.6), col = cols[(r() * cols.length) | 0];
     // keep the bottom-left caption corner calm: thin the chips there
-    if (x < 560 && y > 900 && r() < 0.8) continue;
+    if (x < 720 && y > 850 && r() < 0.96) continue;
     g.fillStyle = col; g.beginPath();
     const n = 3 + (r() * 3 | 0), a0 = r() * 6;
     for (let k = 0; k < n; k++) { const a = a0 + k * Math.PI * 2 / n + r() * 0.6, rr = s * (0.6 + r() * 0.5); const px = x + Math.cos(a) * rr * 1.5, py = y + Math.sin(a) * rr * 0.55; k ? g.lineTo(px, py) : g.moveTo(px, py); }
