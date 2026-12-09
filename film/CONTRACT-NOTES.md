@@ -22,7 +22,8 @@ Format:
 - Render from: neobrutal valid from 1.5 (opens film 1, lit on frame 1, upper third calm to 3.25; reaches ANCHOR at
   3.95). skeuo valid from 3.9 (camera at ANCHOR until 4.5, back on ANCHOR from 6.86).
 - Perf (SwiftShader): neobrutal + skeuo sweep 1.5-7.5 @0.05: mean 143 ms, p95 252, max 382. skeuo alone 4.5-7.5:
-  mean 199, max 327. skeuo uses moovigl (glass shade, key 'skeuo', scale 0.66).
+  mean 199, max 327; bloom window 6.5-7.5 with the real glass scene: mean 367, max 576 (glass dominates; skeuo skips
+  its own render once the front has passed every pixel). skeuo uses moovigl (glass shade, key 'skeuo', scale 0.66).
 - Taste defaults for the owner's yes: neobrutal cream #FFF3DC, lemon #FFE14D, bubblegum #FF8FC7, mint #7DE3B8, sky
   #8EC2FF, ink #121015; Bricolage Grotesque 800 / Archivo 800 / Inter Tight / JetBrains Mono; punch on the beat at 3.5.
   skeuo walnut, tan leather, brass #C89A40, brushed aluminium, legal-pad yellow; Fraunces + Instrument Serif italic;
