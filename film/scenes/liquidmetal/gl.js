@@ -16,7 +16,7 @@ vec3 env(vec3 r){
     float gx = abs(fract(az * 2.4) - .5), gy = abs(fract(el * 7.) - .5), grid = smoothstep(.44, .5, max(gx, gy));
     c = mix(c, vec3(1.25, 1.3, 1.38) * (1. - .45 * grid), sb);
   } else {
-    c = mix(vec3(.46, .52, .62), vec3(.07, .08, .11), smoothstep(-.05, -.6, el));
+    c = mix(vec3(.50, .57, .68), vec3(.20, .23, .30), smoothstep(-.05, -.6, el));
     c *= 1. - .78 * exp(-pow((el + .045) / .035, 2.));
   }
   c += vec3(1.3, 1.36, 1.45) * exp(-pow((el - .012) / .016, 2.)) * .9;              // the horizon kick
@@ -41,6 +41,7 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
   vec3 c = chrome(nn, vec3(.80, .86, .95));
   float rim = pow(1. - clamp(n.z, 0., 1.), 3.);
   c += vec3(.55, .75, 1.) * rim * .18;                                                // ice-blue identity at the rim
+  c += vec3(.10, .17, .30) * max(-n.y, 0.) + vec3(.06, .09, .14);                    // floor bounce: no dead navy belly
   if (id == 1.) { vec3 r = reflect(rd, n); c = eyeCol * .92 + env(r) * .10 + vec3(.01, .02, .05); }
   return vec4(c, 1.);
 }`;
@@ -56,7 +57,11 @@ vec2 pix(){ return vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uSc + uOff; }
 const PRIM_FS = HEADER + `
 uniform vec4 uP[20]; uniform vec4 uQ[20]; uniform int uN; uniform float uK, uR0, uTilt, uCy, uShade; uniform vec3 uTint;
 float scene(vec2 p){ float d = 1e5; for (int i = 0; i < 20; i++){ if (i >= uN) break;
-  float di = sdSeg(p, uP[i].xy, uQ[i].xy) - uP[i].z; d = smin(d, di, uK * uP[i].w + .001); } return d; }
+  vec4 P = uP[i], Q = uQ[i]; float di;
+  if (Q.w > .5) { vec2 q = abs(p - P.xy) - Q.xy + P.z; di = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - P.z; }
+  else di = sdSeg(p, P.xy, Q.xy) - P.z;
+  if (Q.z > 0.) di = abs(di) - Q.z;
+  d = smin(d, di, uK * P.w + .001); } return d; }
 float hgt(float d){ float s = clamp(-d, 0., uR0); return sqrt(max(s * (2. * uR0 - s), 0.)); }
 void main(){
   vec2 p = pix(); float d = scene(p);
@@ -96,16 +101,16 @@ void main(){
   float lh = s < 2. * R && s > -0. ? (1. - pow(lip * 2. - 1., 2.)) : 0.;
   float dl = s < 2. * R ? -(lip * 2. - 1.) * 1.6 : 0.;
   vec3 n = normalize(vec3(g.x * .6, -dl + g.y * .6, 1.));
-  vec2 uv = (p + n.xy * vec2(1., -1.) * 70. * (1. - uCalm)) / vec2(1920., 1080.);
+  vec2 uv = (p + n.xy * vec2(1., -1.) * 26. * (1. - uCalm)) / vec2(1920., 1080.);
   vec3 img = texture(uT, vec2(uv.x, uv.y)).rgb;
   vec3 ch = chrome(n, vec3(.82, .88, .97));
   float onLip = s < 2. * R ? 1. : 0.;
-  float tint = clamp(.75 * A, 0., 1.);
+  float tint = clamp(.45 * A, 0., 1.);
   vec3 c = mix(img, img * (ch * .75 + .22) + pow(max(ch - .85, 0.), vec3(2.)) * .6, tint);   // a cold mirror over the image
   c = mix(c, ch * mix(vec3(1.), img + .35, .3), onLip * lh * (1. - uCalm * .5));
   c += vec3(1.) * pow(max(0., 1. - abs(s - R * .55) / 5.), 2.) * .5 * (1. - uCalm);   // the specular line on the lip
-  float cov = clamp((s + 1.) * 1., 0., 1.);
-  float sh = (1. - smoothstep(-40., 0., s)) * 0. + smoothstep(-40., 0., s) * (1. - cov) * .45 * (1. - uCalm);
+  float cov = clamp((s + 1.) * 1., 0., 1.) * max(onLip, exp(-max(s - 2. * R, 0.) / 45.)) * (1. - uCalm * .8);
+  float sh = s < 0. ? smoothstep(-40., 0., s) * .45 * (1. - uCalm) : 0.;
   o = vec4(c * cov, cov) + vec4(0., 0., 0., sh);
 }`;
 
@@ -139,7 +144,7 @@ export function makeGL(w = 1920, h = 1080) {
     begin(sc = 1, off = [0, 0], size = null) {
       const W2 = size ? size[0] : Math.round(1920 * sc), H2 = size ? size[1] : Math.round(1080 * sc);
       if (cv.width !== W2 || cv.height !== H2) { cv.width = W2; cv.height = H2; }
-      gl.viewport(0, 0, W2, H2); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.viewport(0, 0, W2, H2); gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       G.sc = sc; G.off = off; G.W = W2; G.H = H2;
     },
     common(prog) { gl.useProgram(prog.p); gl.bindVertexArray(vao); gl.uniform2f(prog.u.uRes, G.W, G.H); gl.uniform1f(prog.u.uSc, G.sc); gl.uniform2f(prog.u.uOff, G.off[0], G.off[1]); },
@@ -154,7 +159,7 @@ export function makeGL(w = 1920, h = 1080) {
       if (!G.scissor(...box)) return;
       G.common(P); const n = Math.min(20, prims.length);
       PB.fill(0); QB.fill(0);
-      for (let i = 0; i < n; i++) { const q = prims[i]; PB.set([q[0], q[1], q[4], q[5] ?? 1], i * 4); QB.set([q[2], q[3], 0, 0], i * 4); }
+      for (let i = 0; i < n; i++) { const q = prims[i]; PB.set([q[0], q[1], q[4], q[5] ?? 1], i * 4); QB.set([q[2], q[3], q[6] || 0, q[7] || 0], i * 4); }
       gl.uniform4fv(P.u.uP, PB); gl.uniform4fv(P.u.uQ, QB); gl.uniform1i(P.u.uN, n);
       gl.uniform1f(P.u.uK, o.k ?? 10); gl.uniform1f(P.u.uR0, o.r0 ?? 10); gl.uniform1f(P.u.uTilt, o.tilt ?? 0.0012);
       gl.uniform1f(P.u.uCy, o.cy ?? 540); gl.uniform1f(P.u.uShade, o.shade ?? 0.5); gl.uniform3fv(P.u.uTint, o.tint || [0.82, 0.87, 0.95]);

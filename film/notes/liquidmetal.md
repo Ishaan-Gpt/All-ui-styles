@@ -16,7 +16,7 @@ sits above a glossy black floor that mirrors it, in a cold blue-black grade with
    the halo wheel is chrome; round body + two tall eyes + 8 spokes read.
 3. * Surface tension: beads neck/merge (smin), the tab pill stretches when it moves, the drop pinches off a neck,
    the toggle bead stretches across its track, the halo goes liquid and necks back out of his head.
-4. Chrome type plate (MERCURA) with a horizon line through the letters, on the back wall plane.
+4. A poured chrome ARCH (Moovi's halo writ large, inner ring + studs) rising from the floor behind him, mirrored in the floor (replaced the occluded MERCURA plate after the judge).
 5. Real UI density: nav with 5 tabs, a player card (cover, title, artist, progress, times, transport, shuffle,
    repeat, like), a 4-band mixer (ticks, dB labels, values, levels), two toggles with labels.
 6. Contact shadows under every bead (AO under the chrome).
@@ -57,3 +57,13 @@ Perf (liquidmetal + flat, sweep 13.5-19.4 @0.1): mean 152 ms, p95 360, max 482 (
 ## Taste defaults for the owner's yes
 Studio: graphite #07090D to #141922, cold sheen #8FB4E6, softbox white #F4F8FF; type: Anton (chrome plate), Inter
 Tight UI, JetBrains Mono numbers, Fraunces title; drop impact on the beat 14.5; wave 15.0-15.7; toggle 15.5.
+
+Judge round 1 (wave 1): 6.6 (craft 7, Moovi 8, depth 7, motion 6, finish 5). Fixes: the illegible MERCURA plate and its
+mirror replaced by a legible chrome arch framing Moovi; the cut-off softbox panel and the corner bokeh removed; panel
+edges, the nav capsule and toggle tracks are now poured chrome rims (box/capsule shells in the same smin shader, GL
+blending so passes no longer overwrite); a floor-bounce fill and brighter lit ground lift Moovi's belly to bright
+chrome; more life: a bigger camera push and truck, a longer wave, splash droplets now land and ring the mirror floor.
+Tide: the crisp flat frame sits directly under the sheet; the shader only adds the lip and a 45 px ripple band, so
+the middle of the wave is never muddy. Self-check after fixes: 4 arch 8 / 6 contact shadows 8 / 12 panels 8 /
+13 grade 8 / 14 Moovi reacts 8 (rest unchanged, all 7+, weighted 8+).
+Perf with neumorph + flat + clay, 12.9-19.5 @0.1: mean 181 ms, p95 416, max 474.

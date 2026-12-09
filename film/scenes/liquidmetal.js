@@ -28,8 +28,8 @@ let B = null;
 
 // ---------------- camera: screen = s * P + o for a plane at depth factor k ----------------
 function cam(t) {
-  const z = kf(t, [[12.9, 0.982], [T0, 1, E.linear], [TI - 0.02, 1.075, bez(0.25, 0.1, 0.3, 1)], [15.55, 1.012, bez(0.5, 0, 0.35, 1)], [T1, 0.996, E.linear]]);
-  const fx = 960 + kf(t, [[12.9, -14], [T0, 0, E.linear], [TI, 22, bez(0.3, 0.1, 0.3, 1)], [15.6, 4], [T1, -8, E.linear]]);
+  const z = kf(t, [[12.9, 0.982], [T0, 1, E.linear], [TI - 0.02, 1.11, bez(0.25, 0.1, 0.3, 1)], [15.55, 1.02, bez(0.5, 0, 0.35, 1)], [T1, 0.996, E.linear]]);
+  const fx = 960 + kf(t, [[12.9, -14], [T0, 0, E.linear], [TI, 34, bez(0.3, 0.1, 0.3, 1)], [15.25, -30], [15.75, 6], [T1, -8, E.linear]]);
   const fy = 590 + kf(t, [[12.9, 6], [T0, 0, E.linear], [TI, -58, bez(0.3, 0.1, 0.3, 1)], [15.6, -4], [T1, 0, E.linear]]);
   return { z, fx, fy };
 }
@@ -67,10 +67,16 @@ function togg(i, t) { return i === 0 ? 1 : E.outBack(inv(15.48, 15.72, t)); }
 async function setup() {
   const G = makeGL();
   // the chrome type plate for the back wall
-  const TW = 1640, TH = 400;
-  const th = bakeTypeHeight('MERCURA', `400 290px ${FONT.display}`, TW, TH, 17, 40);
+  // the back wall: a poured chrome arch rising out of the floor (Moovi's halo, writ large), a thin inner ring, studs
+  const TW = 900, TH = 600;
+  const th = bakeTypeHeight((g) => {
+    g.beginPath(); g.arc(450, 440, 420, 0, 7); g.arc(450, 440, 374, 0, 7, true); g.fill();
+    g.beginPath(); g.arc(450, 440, 336, 0, 7); g.arc(450, 440, 326, 0, 7, true); g.fill();
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.08 + i * 0.14); g.beginPath(); g.arc(450 + Math.cos(a) * 397, 440 + Math.sin(a) * 397, 13, 0, 7); g.fill(); }
+    g.clearRect(0, 588, TW, TH);
+  }, `10px ${FONT.sans}`, TW, TH, 15, 0);
   const tt = G.nearest(G.upload(th, G.tex()));
-  G.begin(1, [0, 0], [TW, TH]); G.texImg(tt, [0, 0, TW, TH], { hmax: 26, tilt: 1.7, tint: [0.78, 0.84, 0.94] });
+  G.begin(1, [0, 0], [TW, TH]); G.texImg(tt, [0, 0, TW, TH], { hmax: 30, tilt: 0.9, tint: [0.78, 0.84, 0.94] });
   const wall = new OffscreenCanvas(TW, TH); wall.getContext('2d').drawImage(G.cv, 0, 0);
   // a chrome bead sprite (for splash droplets and lens drops)
   const BR = 64; G.begin(1, [0, 0], [BR * 2, BR * 2]); G.prims([[BR, BR, BR, BR, BR - 4, 1]], [0, 0, BR * 2, BR * 2], { r0: BR - 4, shade: 0, cy: BR, tilt: 0.004 });
@@ -110,16 +116,10 @@ function world(ctx, t, c) {
   ctx.save(); ctx.setTransform(pw.s, 0, 0, pw.s, pw.ox, pw.oy);
   let gr = ctx.createRadialGradient(960, -60, 20, 960, -60, 620); gr.addColorStop(0, 'rgba(210,228,255,0.55)'); gr.addColorStop(1, 'rgba(210,228,255,0)');
   ctx.fillStyle = gr; ctx.fillRect(200, -300, 1520, 900);
-  ctx.save(); ctx.filter = 'blur(18px)'; ctx.fillStyle = 'rgba(200,222,255,0.55)'; ctx.fillRect(520, -90, 880, 150); ctx.restore();
-  ctx.fillStyle = '#20262F'; ctx.beginPath(); ctx.roundRect(548, -100, 824, 140, 16); ctx.fill();
-  const sbg = ctx.createLinearGradient(0, -90, 0, 30); sbg.addColorStop(0, '#FFFFFF'); sbg.addColorStop(1, '#DCE8FA');
-  ctx.fillStyle = sbg; ctx.beginPath(); ctx.roundRect(562, -90, 796, 118, 10); ctx.fill();
-  ctx.strokeStyle = 'rgba(150,170,200,0.55)'; ctx.lineWidth = 2; for (let x = 662; x < 1358; x += 100) { ctx.beginPath(); ctx.moveTo(x, -90); ctx.lineTo(x, 28); ctx.stroke(); }
-  ctx.beginPath(); ctx.moveTo(562, -31); ctx.lineTo(1358, -31); ctx.stroke();
   // the chrome type plate on the back wall and its reflection on the floor
-  const wx = 960 - B.TW / 2, wy = 300;
+  const wx = 960 - B.TW / 2, wy = 120;
   ctx.globalAlpha = 0.9; ctx.drawImage(B.wall, wx, wy);
-  const sweep = (t - 12.6) * 520 - 300; // a slow sheen crossing the letters
+  const sweep = (t - 12.6) * 300 - 200; // a slow sheen crossing the letters
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
   const [lc, lg] = layer('lmSheen', B.TW, B.TH); lg.drawImage(B.wall, 0, 0); lg.globalCompositeOperation = 'source-atop';
   const sg = lg.createLinearGradient(sweep - 120, 0, sweep + 120, B.TH * 0.3); sg.addColorStop(0, 'rgba(180,210,255,0)'); sg.addColorStop(0.5, 'rgba(200,225,255,0.55)'); sg.addColorStop(1, 'rgba(180,210,255,0)');
@@ -199,6 +199,16 @@ function chromeUI(ctx, t, c, pl) {
     const qa = pt(pp, xa, T.y), qb = pt(pp, xb, T.y), r = (14 - 2.5 * Math.sin(Math.PI * clamp(v))) * pp.s;
     G.prims([[qa[0], qa[1], qb[0], qb[1], r, 1]], [pt(pp, T.x0 - 30, 0)[0], pt(pp, 0, T.y - 24)[1], pt(pp, T.x1 + 30, 0)[0], pt(pp, 0, T.y + 28)[1]], { ...opt, r0: 14 * pp.s, cy: qa[1], tilt: 0.01 });
   }
+  // ---- poured chrome rims: panel edges, nav capsule, toggle tracks (box shells, only the edge bands are shaded) ----
+  const rim = (q, R, rad, sh) => {
+    const a = P(q, R.x, R.y), b = P(q, R.x + R.w, R.y + R.h), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, hw = (b[0] - a[0]) / 2, hh = (b[1] - a[1]) / 2, m = 12;
+    const pr = [[cx, cy, hw, hh, rad * q.s, 1, sh * q.s, 1]], o2 = { ...opt, k: 2, r0: 3.5 * q.s, cy, tilt: 0.0015, shade: 0.35 };
+    G.prims(pr, [a[0] - m, a[1] - m, b[0] + m, a[1] + rad * q.s + m], o2); G.prims(pr, [a[0] - m, b[1] - rad * q.s - m, b[0] + m, b[1] + m], o2);
+    G.prims(pr, [a[0] - m, a[1] + rad * q.s + m, a[0] + m, b[1] - rad * q.s - m], o2); G.prims(pr, [b[0] - m, a[1] + rad * q.s + m, b[0] + m, b[1] - rad * q.s - m], o2);
+  };
+  rim(pp, LEFT, 28, 2.2); rim(pp, RIGHT, 28, 2.2); rim(p1, NAV, 31, 2);
+  for (const T of TOGG) { const a = pt(pp, T.x0 - 7, T.y), b = pt(pp, T.x1 + 7, T.y);
+    G.prims([[a[0], a[1], b[0], b[1], 19 * pp.s, 1, 1.8 * pp.s, 0]], [a[0] - 30, a[1] - 26, b[0] + 30, a[1] + 28], { ...opt, k: 2, r0: 3.5 * pp.s, cy: a[1], tilt: 0.01, shade: 0.3 }); }
   ctx.drawImage(G.cv, 0, 0);
 }
 
@@ -236,7 +246,7 @@ function moovi(t) {
   const up = smooth(inv(14.1, 14.32, t)) * (1 - smooth(inv(TI + 0.05, TI + 0.35, t)));
   L.look = { x: L.look.x * (1 - up), y: lerp(L.look.y, -1.5, up) };
   const d = t - TI; if (d > 0) L.squash *= 1 - 0.075 * Math.exp(-d * 6) * Math.cos(d * 22);
-  const wave = smooth(inv(14.95, 15.15, t)) * (1 - smooth(inv(15.62, 15.88, t)));
+  const wave = smooth(inv(14.85, 15.05, t)) * (1 - smooth(inv(15.66, 15.9, t)));
   const extra = (Math.PI / 4) * 2 * E.outBack(inv(TI + 0.12, TI + 0.62, t));
   const g = mooviGeom(t, { life: L, pose: { wave }, halo: L.halo + extra });
   const dip = haloDip(t); g.halo.y += dip;
@@ -267,20 +277,18 @@ function render(ctx, t, api) {
   f.drawImage(cvM, mx - 360, my - 510, 720, 880);
   // splash: droplets thrown from the hub at the hit, they land on the floor and stop
   const d = t - TI;
-  if (d > 0 && d < 0.5) {
+  if (d > 0 && d < 1.6) { // they fly, land on the mirror floor and ring it
     const hx = mx, hy = my + M.g.halo.y * 3.4 * z;
     for (let i = 0; i < 9; i++) {
-      const ang = -Math.PI / 2 + rnd(i, 7, -1.25, 1.25), sp = rnd(i, 8, 520, 980), r0 = rnd(i, 9, 6, 12);
-      const x = hx + Math.cos(ang) * sp * d * z, y = hy + (Math.sin(ang) * sp * d + 0.5 * 2600 * d * d) * z;
-      if (y > yf - 4) continue;
-      drawBead(f, x, y, r0 * z * (1 - 0.5 * clamp(d / 0.5)), 1 - smooth(inv(0.3, 0.5, d)));
+      const ang = -Math.PI / 2 + rnd(i, 7, -1.25, 1.25), sp = rnd(i, 8, 520, 980), r0 = rnd(i, 9, 5, 10);
+      const a = 1300 * z, b = Math.sin(ang) * sp * z, cc = hy - (yf + rnd(i, 10, -10, 40));
+      const dl = (-b + Math.sqrt(b * b - 4 * a * cc)) / (2 * a), xl = hx + Math.cos(ang) * sp * dl * z;
+      if (d < dl) { drawBead(f, hx + Math.cos(ang) * sp * d * z, hy + b * d + a * d * d, r0 * z); continue; }
+      const k = (d - dl) / 0.45; if (k > 1) continue;
+      f.save(); f.translate(xl, yf + rnd(i, 10, -10, 40)); f.scale(1, 0.2); f.strokeStyle = `rgba(190,215,255,${0.7 * (1 - k)})`; f.lineWidth = 3 * (1 - k) + 0.5;
+      f.beginPath(); f.arc(0, 0, (6 + 70 * E.out(k)) * z, 0, 7); f.stroke(); f.beginPath(); f.arc(0, 0, (3 + 38 * E.out(k)) * z, 0, 7); f.stroke(); f.restore();
+      drawBead(f, xl, yf + rnd(i, 10, -10, 40) - 3, r0 * z * 0.6 * (1 - k), 1);
     }
-  }
-  // lens drops in front (out of focus, fast parallax)
-  const pf = plane(c, 1.6);
-  for (const [x, y, r] of [[250, 150, 34], [1700, 120, 18], [1780, 900, 46]]) {
-    const q = P(pf, x + 8 * noise1(t * 0.5, x), y + 6 * noise1(t * 0.4, y)), s = r * pf.s / (B.BR - 4);
-    f.globalAlpha = 0.85; f.drawImage(B.blurBead, q[0] - (B.BR + 40) * s, q[1] - (B.BR + 40) * s, (B.BR * 2 + 80) * s, (B.BR * 2 + 80) * s); f.globalAlpha = 1;
   }
   f.drawImage(B.vig, 0, 0);
   grain(f, t, 0.05, 55);
@@ -292,12 +300,12 @@ function render(ctx, t, api) {
     if (k >= 0.999 && calm >= 0.999) { ctx.drawImage(nc, 0, 0); return; }
     const G = B.T, [hc, hg] = layer('lmNextHalf', 960, 540); hg.drawImage(nc, 0, 0, 960, 540);
     G.begin(0.5); G.upload(hc, B.nextTex); G.tide(B.nextTex, k, calm, t - TX);
+    // the crisp next frame sits under the sheet (a few px below the lip) so it never goes muddy; the shader adds the
+    // lip, the cold mirror and the ripples only in a band behind the front
+    const time = t - TX, fr = (x) => lerp(1180, -150, k) + 22 * Math.sin(x * 0.0062 + time * 6) + 11 * Math.sin(x * 0.017 - time * 9) + 5 * Math.sin(x * 0.041 + time * 13) + 6;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0, H + 10); for (let x = 0; x <= W + 32; x += 24) ctx.lineTo(x, fr(x)); ctx.lineTo(W, H + 10); ctx.closePath(); ctx.clip();
+    ctx.drawImage(nc, 0, 0); ctx.restore();
     ctx.drawImage(G.cv, 0, 0, W, H);
-    if (calm > 0.01) { // the mirror stills: the crisp frame comes through where the sheet has passed
-      const time = t - TX, fr = (x) => lerp(1180, -150, k) + 22 * Math.sin(x * 0.0062 + time * 6) + 11 * Math.sin(x * 0.017 - time * 9) + 5 * Math.sin(x * 0.041 + time * 13) + 64;
-      ctx.save(); ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 32) ctx.lineTo(x, fr(x)); ctx.lineTo(W, H); ctx.closePath(); ctx.clip();
-      ctx.globalAlpha = calm * calm; ctx.drawImage(nc, 0, 0); ctx.restore();
-    }
   }
 }
 

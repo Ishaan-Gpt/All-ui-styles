@@ -24,7 +24,7 @@ tiles flip in perspective, badges pop on a spring, bars grow staggered, selectio
 6. Type hierarchy: thin huge numerals, bold titles, tracked small caps; crisp, pixel-snapped.
 7. Drawn, consistent icons: solid white glyphs on one 24-grid (cloud, rain, sun, envelope, play, search, bell, menu,
    vinyl, chevrons).
-8. Depth planes: far pale geometric shapes (0.35), tiles (0.85), disc + Moovi (1.0), foreground confetti (1.35).
+8. Depth planes: a flat-illustrated city (two building planes 0.3/0.55 with 45 degree shadows, sun 0.18, clouds 0.26, a tree row 0.7), tiles (0.85), disc + Moovi (1.0), foreground confetti (1.35).
 9. Camera always moving: log push and slide toward the weather tile, back to ANCHOR for the hand-over.
 10. Something animates every frame: steps tick, ring fills, EQ bars, calendar dot hop, badge pop, chart bars, toggle.
 11. Small radii (6 px), strict 20 px gutters, aligned grid.
@@ -57,3 +57,10 @@ the hand is solved onto the tile edge; Moovi's area is held out of the shadow ma
 Loop 2 (final): 1* long shadow 9 / 2* Moovi flat 8 / 3* flip 8 / 4 palette 9 / 5 density 9 / 6 type 8 / 7 icons 8 /
 8 depth planes 7 / 9 camera 8 / 10 animation 8 / 11 radii+gutters 8 / 12 calm corner 9 / 13 transition 8.
 Weakest: the far plane (pale shapes) is the thinnest of the three planes.
+
+Judge round 1 (wave 1): 6.6 (craft 7, Moovi 8, depth 5, motion 6, finish 7). Fixes: the camera now pushes straight
+into Moovi (z 1.05, no off-frame slide), so the app bar and calendar keep their margins; the pale circles and the
+45 degree bands are gone; a flat-illustrated city fills the far planes (far and near skylines in varied flat tints
+with their own long shadows, lit windows that blink, a sun, drifting clouds, a swaying tree row in front; the
+caption corner keeps plain silhouettes); plus marks removed; flip perspective toned down. Self-check: 8 depth
+planes 8 (was 7), rest unchanged (all 7+, weighted 8+). Flat alone stays ~35 ms/frame.

@@ -31,11 +31,41 @@ const TILES = {
 };
 const DISC = { x: 960, y: 548, r: 336 };
 let B = null;
+// ---------------- the flat city (pure data, seeded) ----------------
+function mkCity(seed, y0, hMin, hMax, wMin, wMax) {
+  const out = []; let x = -260, i = 0;
+  while (x < 2200) { const w = wMin + (wMax - wMin) * rand(i, seed), h = hMin + (hMax - hMin) * rand(i, seed + 1);
+    out.push({ x, w, top: y0 - h, roof: rand(i, seed + 2), lit: rand(i, seed + 3) }); x += w + 8 + 30 * rand(i, seed + 4); i++; }
+  return out;
+}
+const CITY_FAR = mkCity(11, 800, 120, 380, 70, 150), CITY_NEAR = mkCity(23, 900, 60, 230, 90, 170);
+function city(f, T, B2, t, body, shadowC, win) {
+  setT(f, T);
+  // long shadows first (to the right, 45 degrees, clipped by the ground line)
+  f.save(); f.beginPath(); f.rect(-400, 0, 2800, B2 === CITY_FAR ? 800 : 900); f.clip(); f.fillStyle = shadowC; f.beginPath();
+  for (const b of B2) { f.moveTo(b.x + b.w, b.top); f.lineTo(b.x + b.w + 260, b.top + 260); f.lineTo(b.x + b.w + 260, 1400); f.lineTo(b.x + b.w, 1400); f.closePath(); }
+  f.fill(); f.restore();
+  const tones = Array.isArray(body) ? body : [body];
+  for (const b of B2) {
+    f.fillStyle = tones[Math.floor(b.lit * tones.length)];
+    f.fillRect(b.x, b.top, b.w, 1300 - b.top);
+    if (b.roof > 0.66) f.fillRect(b.x + b.w * 0.3, b.top - 22, b.w * 0.4, 22); else if (b.roof > 0.4) { f.fillRect(b.x + b.w * 0.5 - 1.5, b.top - 46, 3, 46); }
+  }
+  // windows (not in the caption corner), a few lit ones blink on slowly
+  f.fillStyle = win;
+  for (const b of B2) {
+    const sx = T.s * b.x + T.ox; if (sx < 560 && B2 === CITY_NEAR) continue;
+    for (let y = b.top + 18; y < b.top + 260 && y < 1060; y += 26) for (let x = b.x + 12; x < b.x + b.w - 18; x += 22) {
+      const k = rand(((x * 7) | 0) + ((y * 13) | 0), 5); if (k < 0.35) continue;
+      f.fillStyle = k > 0.93 && Math.sin(t * 2 + k * 40) > 0 ? '#F7E3A1' : win; f.fillRect(x, y, 10, 14);
+    }
+  }
+}
 
 function cam(t) {
-  const z = kf(t, [[15.9, 0.985], [T0, 1, E.linear], [17.85, 1.07, bez(0.25, 0.1, 0.3, 1)], [18.85, 1.0, bez(0.55, 0, 0.3, 1)], [T1, 0.99, E.linear]]);
-  const fx = 960 + kf(t, [[15.9, -12], [T0, 0, E.linear], [17.85, 120, bez(0.25, 0.1, 0.3, 1)], [18.85, 0, bez(0.55, 0, 0.3, 1)], [T1, -6, E.linear]]);
-  const fy = 590 + kf(t, [[15.9, 6], [T0, 0, E.linear], [17.85, -40, bez(0.25, 0.1, 0.3, 1)], [18.85, 0, bez(0.55, 0, 0.3, 1)], [T1, 3, E.linear]]);
+  const z = kf(t, [[15.9, 0.985], [T0, 1, E.linear], [17.85, 1.05, bez(0.25, 0.1, 0.3, 1)], [18.85, 1.0, bez(0.55, 0, 0.3, 1)], [T1, 0.99, E.linear]]);
+  const fx = 960 + kf(t, [[15.9, -12], [T0, 0, E.linear], [17.85, 8, bez(0.25, 0.1, 0.3, 1)], [18.85, 0, bez(0.55, 0, 0.3, 1)], [T1, -6, E.linear]]);
+  const fy = 590 + kf(t, [[15.9, 6], [T0, 0, E.linear], [17.85, -16, bez(0.25, 0.1, 0.3, 1)], [18.85, 0, bez(0.55, 0, 0.3, 1)], [T1, 3, E.linear]]);
   return { z, fx, fy };
 }
 function plane(c, k) { const s = 1 + (c.z - 1) * k, ax = C.x + (c.fx - C.x) * k, ay = C.y + (c.fy - C.y) * k; return { s, ox: C.x - s * ax, oy: C.y - s * ay }; }
@@ -202,7 +232,7 @@ function weather(g, T, t) {
   const face = weatherFace(back, t), S = face.width / R.w;
   if (Math.abs(a) < 1e-4) { g.drawImage(face, R.x, R.y, R.w, R.h); return; }
   // perspective flip about the vertical centre axis: slice into strips, the near edge grows
-  const n = 40, sw = R.w / n, cx = R.x + R.w / 2, sn = Math.sin(a), f = 0.0016;
+  const n = 40, sw = R.w / n, cx = R.x + R.w / 2, sn = Math.sin(a), f = 0.001;
   for (let i = 0; i < n; i++) {
     const v0 = -R.w / 2 + i * sw, v1 = v0 + sw;
     const pj = (v) => { const u = back ? -v : v, p = 1 / (1 + u * sn * f); return [cx + u * cs * p, p]; };
@@ -247,12 +277,21 @@ function moovi(t, c) {
 function world(f, t, c) {
   const pfar = plane(c, 0.35), pt = plane(c, 0.85), p1 = plane(c, 1), pfg = plane(c, 1.35);
   f.setTransform(1, 0, 0, 1, 0, 0); f.fillStyle = PAL.field; f.fillRect(0, 0, W, H);
-  // far: pale flat geometry (one tone deeper), its own slow drift
-  setT(f, pfar); f.fillStyle = PAL.fieldDeep;
-  f.beginPath(); f.arc(1500 + 20 * Math.sin(t * 0.4), 900, 330, 0, 7); f.fill();
-  f.beginPath(); f.arc(330, 60, 260, 0, 7); f.fill();
-  f.save(); f.translate(960, 540); f.rotate(-Math.PI / 4); f.fillRect(-1400, 380, 2800, 70); f.fillRect(-1400, 480, 2800, 22); f.restore();
-  f.fillStyle = '#E2E8EC'; f.beginPath(); f.arc(1780, 140, 120, 0, 7); f.fill();
+  // far: a flat-illustrated city at dusk-blue tints (two planes of buildings with their own 45 degree shadows), a sun,
+  // drifting clouds and a slow pair of flat birds; bottom-left kept to plain silhouettes for the caption
+  setT(f, plane(c, 0.18)); f.fillStyle = '#F6E7B8'; f.beginPath(); f.arc(1180, 205, 74, 0, 7); f.fill(); f.fillStyle = '#F9F0D2'; f.beginPath(); f.arc(1180, 205, 52, 0, 7); f.fill();
+  city(f, plane(c, 0.3), CITY_FAR, t, '#D5E0E8', '#C9D6E0', '#E6EDF2');
+  setT(f, plane(c, 0.26));
+  for (const [x0, y, sc, sp] of [[700, 150, 1, 9], [1080, 120, 0.7, 6], [300, 640, 1.2, 7], [1500, 600, 0.9, 8]]) {
+    const x = x0 + (t - 16) * sp; f.fillStyle = '#FFFFFF'; f.beginPath(); GLYPH.cloud(f, x, y, 110 * sc); f.fill();
+    f.fillStyle = '#E3EAF0'; f.fillRect(x - 40 * sc, y + 22 * sc, 85 * sc, 5 * sc);
+  }
+  city(f, plane(c, 0.55), CITY_NEAR, t, ['#B9CAD7', '#A9C3D9', '#C3CFE0', '#B3C8C9'], '#A7BBCB', '#D9E3EB');
+  // a row of flat trees and a lamp line along the near street (kept out of the caption corner)
+  setT(f, plane(c, 0.7));
+  for (let i = 0; i < 16; i++) { const x = 600 + i * 92 + 20 * rand(i, 31), y = 1010 + 10 * rand(i, 32), r = 26 + 12 * rand(i, 33), sw = 2 * Math.sin(t * 1.6 + i);
+    f.fillStyle = '#8A9FB0'; f.fillRect(x - 3, y, 6, 70); f.fillStyle = i % 3 ? '#7FCBA4' : '#5DBB8E'; f.beginPath(); f.arc(x + sw, y - r * 0.6, r, 0, 7); f.fill();
+    f.fillStyle = 'rgba(0,0,0,0.12)'; f.beginPath(); f.arc(x + sw, y - r * 0.6, r, -Math.PI / 4, Math.PI * 3 / 4); f.closePath(); f.fill(); }
   // tiles
   setT(f, pt);
   appBar(f, pt, t); calendar(f, pt, t); setT(f, pt); profile(f, pt, t); setT(f, pt); steps(f, pt, t); setT(f, pt); music(f, pt, t); setT(f, pt);
@@ -269,7 +308,7 @@ function world(f, t, c) {
   f.setTransform(MT.s, 0, 0, MT.s, MT.ox, MT.oy); flatMoovi(f, geo);
   // foreground confetti (flat, with their own tiny long shadows)
   setT(f, pfg);
-  const conf = [[640, 120, 0, PAL.sun], [1230, 860, 1, PAL.alizarin], [1600, 980, 2, PAL.turq], [1880, 470, 0, PAL.amethyst], [700, 900, 2, PAL.sun]];
+  const conf = [[640, 118, 0, PAL.sun], [1250, 870, 1, PAL.alizarin], [1880, 470, 0, PAL.amethyst]];
   for (const [x, y, k, col] of conf) {
     const yy = y + 14 * Math.sin(t * 1.3 + x), r = t * 0.8 + x;
     f.save(); f.translate(x, yy); f.rotate(r);

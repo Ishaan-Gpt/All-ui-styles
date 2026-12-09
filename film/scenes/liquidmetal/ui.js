@@ -147,7 +147,7 @@ export function bakeTypeHeight(text, font, w, h, bevel, ls = 0, SS = 3) {
   g3.fillStyle = '#000'; g3.fillRect(0, 0, W3, H3); g3.scale(SS, SS);
   g3.font = font; g3.letterSpacing = ls + 'px'; g3.textAlign = 'center'; g3.textBaseline = 'alphabetic'; g3.fillStyle = '#fff';
   const m = g3.measureText(text), asc = m.actualBoundingBoxAscent, des = m.actualBoundingBoxDescent;
-  g3.translate(w / 2 + 20, h / 2 + (asc - des) / 2); g3.transform(1, 0, -0.1, 1, 0, 0); g3.fillText(text, 0, 0);
+  if (typeof text === 'function') text(g3); else { g3.translate(w / 2 + 20, h / 2 + (asc - des) / 2); g3.transform(1, 0, -0.1, 1, 0, 0); g3.fillText(text, 0, 0); }
   const d3 = g3.getImageData(0, 0, W3, H3).data, mask = new Uint8Array(W3 * H3);
   for (let i = 0; i < W3 * H3; i++) mask[i] = d3[i * 4] > 127 ? 1 : 0;
   const dist = insideDist(mask, W3, H3), B3 = bevel * SS;
