@@ -1,0 +1,14 @@
+node_modules/
+frames/
+*.mp4
+mix.wav
+preview/*.mp4
+score/*.wav
+sfx-lib/
+music/.build/
+music/medley.wav
+preview/*.mp4
+export/
+music/.build/
+mix*.wav
+music/medley*.wav
