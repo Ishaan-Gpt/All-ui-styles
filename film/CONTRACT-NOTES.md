@@ -69,3 +69,43 @@ Format:
   #E9EEF1, disc #3498DB / #2980B9, tiles midnight, turquoise, amethyst, carrot, asphalt -> sunflower, alizarin, white,
   emerald, map; Inter Tight 200/700/800; flip 17.66-18.14 (lands on 18.0), badge 17.0, calendar hop 16.75, toggle
   18.5; shadows = tile colour x0.8, opaque. Full lists in notes/liquidmetal.md and notes/flat.md.
+
+### Builder 4: 07 clay + 08 liquidglass
+- 07 clay -> 08 liquidglass [21.9, 22.5): THROUGH THE DONUT: the soft, out-of-focus peach clay donut that floats in
+  the top-left foreground all shot is flicked at the lens when Moovi pokes "Squish!"; it swings in front of him with
+  its hole lined up on his face and rushes at the camera (log-even growth, deepening defocus); inside the hole is the
+  liquid-glass world, the clay ring sweeps out past every edge and the hole is the whole frame on 22.5. The opaque ring
+  hides the clay Moovi while the hole shows the glass one at the same ANCHOR. No other transition may fly the camera
+  through a hole or ring in a foreground object (donut, ring, keyhole, portal, tunnel) to reveal the next style.
+- 08 liquidglass -> 09 elevation [24.9, 25.5): THE GLASS ROD: a solid clear glass cylinder rolls across the full height
+  of the frame from left to right; the paper world lies behind it, the glass world ahead, and inside the rod the seam
+  is refracted (flipped and magnified), with dark limbs, a hot specular line and the rod's shadow on the outgoing
+  world. No other transition may sweep a lens, rod, cylinder or magnifier across the frame as the wipe.
+- Valid from: clay 18.9 (ANCHOR, camera z = 1 until 19.5), liquidglass 21.9 (Moovi pinned at ANCHOR scale for the
+  whole span). Both scenes warm their shaders and first-use textures in setup().
+- Perf (headless SwiftShader): clay 19.5-21.85 mean 146 / max 198 ms; donut window mean 280 / max 336; liquidglass
+  22.5-24.85 mean 163 / max 218; rod window (with elevation) mean 267 / max 374. clay uses moovigl (clay shade, key
+  'clay', scale 0.9); liquidglass has its own WebGL2 lens pass (2D SDF glass incl. Moovi, at 1/1.25 res).
+- Taste defaults: clay = ground #F3EDF8 -> #E9E1F2, mint #BDEBD7, butter #FFE9A6, peach #FFD2BE, lavender #D8CBFA,
+  sky #C8E3FA, coral CTA #FF8E78, ink #2E2A4F; Bricolage Grotesque 800 + Inter Tight; hop 20.2-21.0, land on the 21.0
+  beat, poke 21.9. Liquidglass = dusk lagoon #141A42 -> #D0607A -> #FFD1A0, glass tint white 5 %, Moovi ice 21 %,
+  light top-left, bevel 30 px, dispersion 7 %; Inter Tight 600/700; merge 23.25, snap 23.86, flex 24.0-24.45, rod
+  24.9-25.5. Full lists in notes/clay.md and notes/liquidglass.md.
+- 03 glass -> 04 neumorph [9.9, 10.5): THE GLASS DOORS: behind Moovi the whole glass world splits at his centre line into
+  two frosted slabs that slide apart left and right (lit slab edges, a soft cast shadow on the room behind), revealing
+  the soft-UI room sharp between them (fully open by 10.4); Moovi stays in front at ANCHOR: his three panes laminate into
+  one, the frost fills to opaque soft plastic (glass at 100 % frost is the neumorphic material) and he settles into his
+  extruded self (10.3-10.47). No other transition may split the frame into panels that slide apart (doors, a parting
+  curtain of panes), and none may turn the character's material opaque in place as the hand-over.
+- 04 neumorph -> 05 liquidmetal [12.9, 13.5): THE MOULD: Moovi presses himself into the surface (his extrusion inverts
+  into a Moovi-shaped debossed mould, shadows flip inward), liquid metal fills the mould from the bottom with a bright
+  meniscus (the next scene's frame, his metal self in his exact place), then the mould's rim widens outward (silhouette
+  dilated, inner shadow kept) until the frame is the metal world (~13.42). No other transition may turn the character
+  into a debossed mould / cavity that is filled or grows into the next world.
+  Notes (builder 2): glass renders valid frames from 6.9 (Moovi at ANCHOR front-on), neumorph from 9.9. Perf (headless
+  SwiftShader, shared CPUs): glass span mean 200 / max 281 ms, window 9.9-10.5 mean 360 / max 508 ms; neumorph span mean
+  178 / max 226 ms, window 12.9-13.5 mean 345 / max 422 ms. Taste defaults for the owner's yes: glass = navy #0B1030 with
+  violet/blue/magenta/coral/teal blobs, white panes at 10-20 % wash, Inter Tight, the light moving left -> right, tap on
+  8.5 (beat) then the field pulses on every beat; neumorph = surface #E4E9F0, shadow #A3B1C6, ice accent #6FAEE0 ->
+  #8ED0F5, greys #4F5B6E / #8A96A8, window-light gobo from the top-left, press on 11.5 (beat) then detents on 11.6/11.76/11.92/12.08.
+  Copy used: Plaza, Tovel Nights, Brisk & Kelo, Nimo Bay, Haven, Nimo.
