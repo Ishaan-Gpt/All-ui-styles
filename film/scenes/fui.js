@@ -22,9 +22,9 @@ let B = null;
 
 // ---------------- camera + planes ----------------
 function cam(t) {
-  const z = kf(t, [[43.5, 1], [44.9, 1.085, bez(0.45, 0, 0.25, 1)], [45.86, 1, bez(0.55, 0, 0.3, 1)], [46.5, 1.02, E.linear]]);
-  const fx = 960 + kf(t, [[43.5, 0], [44.9, 36, bez(0.45, 0, 0.25, 1)], [45.86, 0, bez(0.55, 0, 0.3, 1)]]);
-  const fy = 590 + kf(t, [[43.5, 0], [44.9, -28, bez(0.45, 0, 0.25, 1)], [45.86, 0, bez(0.55, 0, 0.3, 1)]]);
+  const z = kf(t, [[43.5, 1], [44.9, 1.065, bez(0.45, 0, 0.25, 1)], [45.86, 1, bez(0.55, 0, 0.3, 1)], [46.5, 1.02, E.linear]]);
+  const fx = 960 + kf(t, [[43.5, 0], [44.9, 18, bez(0.45, 0, 0.25, 1)], [45.86, 0, bez(0.55, 0, 0.3, 1)]]);
+  const fy = 590 + kf(t, [[43.5, 0], [44.9, -10, bez(0.45, 0, 0.25, 1)], [45.86, 0, bez(0.55, 0, 0.3, 1)]]);
   const r = kf(t, [[43.5, 0], [44.7, -0.014], [45.86, 0]]);
   return { z, fx, fy, r };
 }
@@ -125,15 +125,24 @@ function render(ctx, t, api) {
   // callouts (track the 3D anchors)
   const out = 1 - smooth(inv(45.86, 46.0, t));
   const deg = Math.round(((geo.halo.angle * 180 / Math.PI) % 360 + 360) % 360);
-  callout(F, t, 43.68, W1.hub[0], W1.hub[1], 196, 1, 'HALO ASSY', `8 SPK  ${String(deg).padStart(3, '0')} DEG  STEP ${Math.floor(t + 0.08) % 8 + 1}/8`, OR, out);
+  callout(F, t, 43.68, W1.hub[0], W1.hub[1], 132, 1, 'HALO ASSY', `8 SPK  ${String(deg).padStart(3, '0')} DEG  STEP ${Math.floor(t + 0.08) % 8 + 1}/8`, OR, out);
   const le = geo.eyes[0], leP = makeProj(th).P(le.x, le.y, W1.surfZ(le.x, le.y));
   callout(F, t, 43.94, leP[0], leP[1], 420, -1, 'OPTIC L / R', `10.0 x ${(12.4 * Math.max(0.07, mooviLife(t).open)).toFixed(1)}  TRACK ON`, OR, out * (th > 1.2 && th < 5.1 ? 0.35 : 1));
   const hR = W1.limbs[1];
   callout(F, t, 43.88, hR[0], hR[1], 470, 1, ww > 0.3 ? 'GESTURE  HI' : 'MANIP R', ww > 0.3 ? `WAVE ${(t - 45.02).toFixed(2)}s  9.0 Hz` : `X ${(geo.hands[1].x).toFixed(1)}  Y ${(geo.hands[1].y).toFixed(1)}`, ww > 0.3 ? HOT : OR, out);
+  if (ww > 0.3) { // gesture strip chart under the callout: hand height over the last 0.6 s
+    const ebx = hR[0] + Math.abs(470 - hR[1]) + 10, cy0 = 500, cw = 180, al = clamp((ww - 0.3) / 0.3) * out;
+    F.save(); F.globalAlpha = al; F.strokeStyle = c(TEAL, 0.35); F.lineWidth = 1; F.strokeRect(S(ebx), S(cy0), cw, 36);
+    for (let i = 1; i < 6; i++) { F.beginPath(); F.moveTo(S(ebx + i * cw / 6), cy0 + 30); F.lineTo(S(ebx + i * cw / 6), cy0 + 36); F.stroke(); }
+    F.strokeStyle = c(HOT, 1); F.lineWidth = 1.5; F.beginPath();
+    for (let i = 0; i <= 60; i++) { const tt = t - (60 - i) * 0.01, y = tt < 45.02 ? 0 : -6 * Math.sin(tt * 9 + 1) * waveW(tt); const px = ebx + i * cw / 60, py = cy0 + 18 + y * 2.2; i ? F.lineTo(px, py) : F.moveTo(px, py); }
+    F.stroke(); F.fillStyle = c(WHITE, 1); F.fillRect(ebx + cw - 2, cy0 + 18 - 6 * Math.sin(t * 9 + 1) * ww * 2.2 - 2, 4, 4);
+    F.restore();
+  }
   const gc = makeProj(th).P(-geo.body.rx * 0.72, geo.body.y + 24, W1.surfZ(-geo.body.rx * 0.72, geo.body.y + 24));
   callout(F, t, 44.08, gc[0], gc[1], 790, -1, 'GEL CORE', 'D 0.97 g/cc  36.6 C', OR, out);
   const ft = makeProj(th).P(geo.feet[1].x, geo.feet[1].y, 22);
-  callout(F, t, 44.3, ft[0], ft[1], 880, 1, 'PED R', 'CONTACT  0.4 mm', OR, out);
+  callout(F, t, 44.3, ft[0], ft[1], 926, 1, 'PED R', 'CONTACT  0.4 mm', OR, out);
   // target brackets (lock) round him, breathing; they snap tight before the hand-off
   const lockK = E.outBack(clamp(inv(45.74, 45.9, t))), br = lerp(300, 248, lockK) + 4 * Math.sin(t * 4), bh = lerp(400, 340, lockK);
   F.strokeStyle = c(lockK > 0.5 ? HOT : TEAL, 0.85); F.lineWidth = 2;
@@ -182,7 +191,7 @@ function iris(ctx, t, api) {
   for (let i = 0; i < 90; i++) { const a = rot * 0.5 + i / 90 * Math.PI * 2, l = i % 5 ? 6 : 14; ctx.moveTo(cx + Math.cos(a) * (R + 4), cy + Math.sin(a) * (R + 4)); ctx.lineTo(cx + Math.cos(a) * (R + 4 + l), cy + Math.sin(a) * (R + 4 + l)); }
   ctx.stroke();
   font(ctx, 500, 10, 'mono', 1); ctx.fillStyle = c(HOT, 0.85);
-  for (let i = 0; i < 8; i++) { const a = -rot * 0.5 + i * Math.PI / 4, x = cx + Math.cos(a) * (R + 100), y = cy + Math.sin(a) * (R + 100); ctx.fillText(String(Math.round(R)).padStart(4, '0') + ' R', x - 18, y); }
+  for (let i = 0; i < 8; i++) { const a = -rot * 0.5 + i * Math.PI / 4, x = cx + Math.cos(a) * (R + 100), y = cy + Math.sin(a) * (R + 100); if (x < 560 && y > 880) continue; ctx.fillText(String(Math.round(R)).padStart(4, '0') + ' R', x - 18, y); }
   ctx.restore();
 }
 

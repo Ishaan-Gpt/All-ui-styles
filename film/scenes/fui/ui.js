@@ -57,7 +57,7 @@ export function icon(g, k, x, y, col = TEAL, a = 0.9) {
 // ---------------- layout (screen px at camera identity) ----------------
 export const LP = { x: 54, w: 420 };            // left column
 export const RP = { x: 1446, w: 420 };          // right column
-export const L1 = { y: 92, h: 226 }, L2 = { y: 336, h: 180 }, L3 = { y: 534, h: 196 }, L4 = { y: 748, h: 120 };
+export const L1 = { y: 92, h: 226 }, L2 = { y: 336, h: 180 }, L3 = { y: 534, h: 196 }, L4 = { y: 748, h: 94 };
 export const R1 = { y: 92, h: 250 }, R2 = { y: 360, h: 250 }, R3 = { y: 628, h: 240 };
 export const TABLE = [['GEL DENSITY', 0.97, 'g/cc', 0.004], ['CORE TEMP', 36.6, 'deg', 0.2], ['HALO RPM', 60.0, 'rpm', 0.0], ['OPTIC GAIN', 12.4, 'dB', 0.3],
   ['SPOKE PHASE', 45.0, 'deg', 0], ['JELLY MOD', 0.83, 'k', 0.01], ['MASS', 4.18, 'kg', 0.002], ['BOUNCE', 2.40, 'Hz', 0.01], ['SIGNAL', 98.2, '%', 0.4]];
@@ -78,7 +78,7 @@ export function bakePanels() {
   label(g, 'ORIGIN  NIMO SHELF', x + 196, y + 48, 11, TEAL, 0.6); label(g, 'KESTREL ARRAY', x + 196, y + 64, 14, TEAL, 0.85);
   // barcode
   for (let i = 0, bx = x + 196; i < 46; i++) { const w2 = rand(i, 5) < 0.3 ? 3 : 1; g.fillStyle = c(TEAL, 0.55); g.fillRect(bx, y + 80, w2, 26); bx += w2 + 2 + (rand(i, 6) < 0.3 ? 2 : 0); }
-  mono(g, '0815 2203 4471', x + 196, y + 120, 10, TEAL, 0.55);
+  mono(g, '0815 2203 4471', x + 196, y + 118, 10, TEAL, 0.55);
   g.strokeStyle = c(TEAL, 0.25); g.beginPath(); g.moveTo(x + 20, S(y + 138)); g.lineTo(x + LP.w - 20, S(y + 138)); g.stroke();
   ['GEL', 'HALO', 'OPTIC'].forEach((s, i) => { label(g, s, x + 56 + i * 132 - 10, y + 221, 12, TEAL, 0.75, 700, 3); });
   // oscilloscope grid
@@ -113,7 +113,7 @@ export function bakePanels() {
   TABLE.forEach(([n, , u], i) => { label(g, n, tx, ty + 27 + i * 21, 13, HOT, 0.78, 600, 1.5); mono(g, u, tx + 268, ty + 27 + i * 21, 10, TEAL, 0.5);
     g.strokeStyle = c(TEAL, 0.07); g.beginPath(); g.moveTo(tx, S(ty + 33 + i * 21)); g.lineTo(RP.x + RP.w - 22, S(ty + 33 + i * 21)); g.stroke(); });
   // sequence list
-  ['SEQ 01  WARM', 'SEQ 02  SCAN', 'SEQ 03  TURN', 'SEQ 04  WAVE'].forEach((s, i) => { label(g, s, LP.x + 46, L4.y + 48 + i * 18, 12, HOT, 0.7, 600, 1.5); });
+  ['SEQ 01  WARM', 'SEQ 02  SCAN', 'SEQ 03  TURN', 'SEQ 04  WAVE'].forEach((s, i) => { label(g, s, LP.x + 46, L4.y + 44 + i * 14, 11, HOT, 0.7, 600, 1.5); });
   return cv;
 }
 
@@ -195,7 +195,7 @@ export function livePanels(g, t, beat) {
   const blink = Math.floor(t * 4) % 2 === 0;
   g.fillStyle = c(OR, blink ? 0.95 : 0.35); g.fillRect(x + 24, L1.y + 120, 8, 8);
   label(g, t < 45.9 ? 'TRACKING' : 'HAND OFF', x + 38, L1.y + 128, 12, OR, 0.95, 700, 3);
-  mono(g, 'LOCK ' + pad(Math.floor(clamp(inv(43.4, 44.4, t)) * 100), 3) + '%', x + 150, L1.y + 128, 10, TEAL, 0.7);
+  mono(g, 'LOCK ' + pad(Math.floor(clamp(inv(43.4, 44.4, t)) * 100), 3) + '%', x + 330, L1.y + 128, 10, TEAL, 0.7);
   const vals = [0.97 + 0.01 * noise1(tq * 3, 2), 0.5 + 0.45 * ((Math.floor(t) % 8) / 8) + 0.03 * noise1(tq * 5, 3), 0.72 + 0.12 * noise1(tq * 2, 4)];
   vals.forEach((v, i) => {
     const gx = x + 56 + i * 132 + 16, gy = L1.y + 176, r = 26;
@@ -231,9 +231,9 @@ export function livePanels(g, t, beat) {
   // sequence states
   const seqT = [43.0, 43.55, 44.0, 45.05];
   seqT.forEach((s, i) => {
-    const done = t > s + 0.5, act = t >= s && !done, yy = L4.y + 44 + i * 18;
-    g.strokeStyle = c(act ? OR : TEAL, 0.9); g.lineWidth = 1.2; g.strokeRect(S(x + 24), S(yy - 8), 10, 10);
-    if (done) { g.fillStyle = c(TEAL, 0.85); g.fillRect(x + 26.5, yy - 5.5, 6, 6); }
+    const done = t > s + 0.5, act = t >= s && !done, yy = L4.y + 42 + i * 14;
+    g.strokeStyle = c(act ? OR : TEAL, 0.9); g.lineWidth = 1.2; g.strokeRect(S(x + 24), S(yy - 8), 9, 9);
+    if (done) { g.fillStyle = c(TEAL, 0.85); g.fillRect(x + 26.5, yy - 5.5, 5, 5); }
     if (act) { g.fillStyle = c(OR, blink ? 1 : 0.4); g.fillRect(x + 26.5, yy - 5.5, 6, 6); }
     mono(g, done ? 'DONE' : act ? 'RUN ' + pad(Math.floor((t - s) * 100), 2) : 'WAIT', x + 300, yy, 10, act ? OR : TEAL, act ? 1 : 0.55);
     // progress hairline
@@ -252,7 +252,7 @@ export function livePanels(g, t, beat) {
   mono(g, pad(7, 2), RP.x + 268, R1.y + 80, 22, HOT, 0.95, 600); mono(g, (212.4 + 3 * noise1(tq, 30)).toFixed(1) + ' m', RP.x + 268, R1.y + 148, 18, HOT, 0.95, 500);
   mono(g, pad(Math.round(((a0 * 180 / Math.PI) % 360)), 3) + '.' + pad(Math.floor(t * 60) % 10, 1), RP.x + 268, R1.y + 216, 18, OR, 0.95, 500);
   // table values + stepping highlight
-  const tx = RP.x + 22, ty = R2.y + 44, hl = Math.floor((t - 43) / 0.5) % TABLE.length;
+  const tx = RP.x + 22, ty = R2.y + 44, hl = ((Math.floor((t - 43) / 0.5) % TABLE.length) + TABLE.length) % TABLE.length;
   g.fillStyle = c(OR, 0.16); g.fillRect(tx - 6, ty + 14 + hl * 21, RP.w - 32, 18); g.fillStyle = c(OR, 0.95); g.fillRect(tx - 6, ty + 14 + hl * 21, 3, 18);
   TABLE.forEach(([n, v, u, jit], i) => {
     let val = v + jit * 10 * noise1(tq * 2 + i, 40 + i);

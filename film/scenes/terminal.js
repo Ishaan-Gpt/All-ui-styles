@@ -20,9 +20,9 @@ const PR0 = 48.92, PRD = 0.0075, ROWS = 60; // print start, seconds per row
 let B = null;
 
 function cam(t) {
-  const z = kf(t, [[46.5, 1], [47.62, 0.84, bez(0.5, 0, 0.3, 1)], [48.86, 1, bez(0.55, 0, 0.35, 1)], [49.5, 1.012, E.linear]]);
+  const z = kf(t, [[46.5, 1], [47.62, 0.8, bez(0.5, 0, 0.3, 1)], [48.86, 1, bez(0.55, 0, 0.35, 1)], [49.5, 1.012, E.linear]]);
   const fx = 960 + kf(t, [[46.5, 0], [47.62, -30, bez(0.5, 0, 0.3, 1)], [48.86, 0, bez(0.55, 0, 0.35, 1)]]);
-  const fy = 590 + kf(t, [[46.5, 0], [47.62, 40, bez(0.5, 0, 0.3, 1)], [48.86, 0, bez(0.55, 0, 0.35, 1)]]);
+  const fy = 590 + kf(t, [[46.5, 0], [47.62, 70, bez(0.5, 0, 0.3, 1)], [48.86, 0, bez(0.55, 0, 0.35, 1)]]);
   const r = kf(t, [[46.5, 0], [47.62, 0.006], [48.86, 0]]);
   return { z, fx, fy, r };
 }
@@ -69,8 +69,10 @@ async function setup() {
   kg.fillStyle = '#0E1116'; kg.beginPath(); kg.roundRect(40, 40, 1420, 260, 24); kg.fill();
   for (let r = 0; r < 4; r++) for (let c = 0; c < 15; c++) {
     const x = 70 + c * 92 + r * 18, y = 64 + r * 58;
-    kg.fillStyle = '#1B2029'; kg.beginPath(); kg.roundRect(x, y, 82, 50, 8); kg.fill();
-    kg.fillStyle = `rgba(127,200,232,${0.10 + rand(r * 20 + c, 6) * 0.06})`; kg.fillRect(x + 6, y + 44, 70, 3);
+    kg.fillStyle = '#232A35'; kg.beginPath(); kg.roundRect(x, y, 82, 50, 8); kg.fill();
+    kg.fillStyle = 'rgba(170,210,240,0.22)'; kg.fillRect(x + 6, y + 2, 70, 4);                 // top edge catching the screen
+    kg.fillStyle = `rgba(127,200,232,${0.16 + rand(r * 20 + c, 6) * 0.1})`; kg.fillRect(x + 6, y + 44, 70, 3); // backlight bleed
+    kg.fillStyle = 'rgba(200,225,245,0.3)'; kg.fillRect(x + 14, y + 16, 12, 3);                // legend
   }
   // screen glass: window reflection (soft diagonal band + mullion)
   const refl = new OffscreenCanvas(1400, 1400), fg = refl.getContext('2d');

@@ -106,7 +106,7 @@ export function liveLeft(g, t) {
     meter(g, 26, r, 12, clamp(c / 50), [P.green, P.yellow, P.red], false);
     put(g, (rand(i, 10) * 900 + 40).toFixed(0).padStart(4) + 'M', 41, r, P.mut); put(g, `${Math.floor(rand(i, 11) * 59)}:${String(Math.floor(rand(i, 12) * 59)).padStart(2, '0')}.${Math.floor(rand(i, 13) * 99)}`, 47, r, P.dim);
   });
-  put(g, '23/214 procs', 3, 49, P.dim);
+  bgc(g, 2, 49, 14, P.bg); put(g, ' 23/214 procs ', 2, 49, P.dim);
 }
 // log lines
 const MODS = ['halo', 'jelly', 'eyes', 'render', 'looks', 'net', 'audio', 'sched'];
@@ -196,19 +196,29 @@ export function asciiMoovi(g, t, ox = 960, oy = 590, s = 3.4, pose = {}) {
   };
   g.font = F(true); g.letterSpacing = '0px';
   const sphereLum = (nx, ny) => { const nn = Math.min(0.999, nx * nx + ny * ny), nz = Math.sqrt(1 - nn);
-    const l = 0.16 + 0.74 * Math.max(0, nx * LX + ny * LY + nz * LZ) + 0.22 * Math.pow(1 - nz, 3), sp = Math.pow(Math.max(0, nx * LX * 1.4 + ny * LY * 1.4 + nz * 0.55), 18); return clamp(l + sp * 0.6); };
+    const l = 0.3 + 0.62 * Math.max(0, nx * LX + ny * LY + nz * LZ) + 0.2 * Math.pow(1 - nz, 3), sp = Math.pow(Math.max(0, nx * LX * 1.4 + ny * LY * 1.4 + nz * 0.55), 18); return clamp(l + sp * 0.6); };
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
     const u = (c * CW + CW / 2 - ox) / s, v = (r * CH + CH / 2 - oy) / s;
     const k = mooviHit(geo, u, v); if (!k) continue;
     const x = c * CW, y = r * CH;
     let ch = ' ', col = '#FFF', bgk = 0;
-    if (k === 'eye') {
-      const e = u < 0 ? geo.eyes[0] : geo.eyes[1], ey = (v - e.y) / e.ry;
-      g.fillStyle = ey > 0.3 ? '#1F3E70' : ey > 0.0 ? '#0C1A30' : '#05080E'; g.fillRect(x, y, CW, CH);
-      const hx = e.x + e.rx * 0.3, hy = e.y - e.ry * 0.4;
-      if (Math.abs(u - hx) < cellU * 0.55 && Math.abs(v - hy) < cellV * 0.55 && e.ry > 4) { g.fillStyle = '#FFFFFF'; g.fillRect(x + 1, y + 2, CW - 2, CH - 4); }
-      else if (Math.abs(u - (e.x - e.rx * 0.28)) < cellU * 0.5 && Math.abs(v - (e.y + e.ry * 0.34)) < cellV * 0.5 && e.ry > 4) { g.fillStyle = '#DDEBF7'; g.fillText('o', x, y + 13); }
-      else if (ey > 0.3) { g.fillStyle = '#3F6CB0'; g.fillText(':', x, y + 13); }
+    // eyes on quadrant blocks (2 x 2 sub-cells a cell): fg = ink, bg = the body's cell colour
+    let eq = 0, eyeHit = null;
+    for (const e of geo.eyes) for (let q = 0; q < 4; q++) {
+      const qu = (x + 2.25 + (q & 1) * 4.5 - ox) / s, qv = (y + 4.5 + (q >> 1) * 9 - oy) / s;
+      if (((qu - e.x) / e.rx) ** 2 + ((qv - e.y) / e.ry) ** 2 <= 1) { eq |= 1 << q; eyeHit = e; }
+    }
+    if (eq) {
+      const nx = (u - b.x) / b.rx, ny = (v - b.y) / b.ry, bk = Math.pow(sphereLum(nx, ny), 1.15);
+      g.fillStyle = `rgb(${18 + 44 * bk | 0},${30 + 76 * bk | 0},${44 + 104 * bk | 0})`; g.fillRect(x, y, CW, CH);
+      const e = eyeHit, hx = e.x + e.rx * 0.3, hy = e.y - e.ry * 0.4, gx = e.x - e.rx * 0.28, gy = e.y + e.ry * 0.34;
+      for (let q = 0; q < 4; q++) if (eq & (1 << q)) {
+        const qx = x + (q & 1) * 4.5, qy = y + (q >> 1) * 9, qu = (qx + 2.25 - ox) / s, qv = (qy + 4.5 - oy) / s, ey = (qv - e.y) / e.ry;
+        let col = ey > 0.5 ? '#1A3B78' : '#04070C';
+        if (e.ry > 4 && Math.abs(qu - hx) <= 2.4 && Math.abs(qv - hy) <= 2.6) col = '#FFFFFF';
+        else if (e.ry > 4 && Math.abs(qu - gx) <= 1.4 && Math.abs(qv - gy) <= 1.4) col = '#C9DDF2';
+        g.fillStyle = col; g.fillRect(qx, qy, 4.5, 9);
+      }
       continue;
     }
     if (k === 'knob' || k === 'hub') {
@@ -217,9 +227,16 @@ export function asciiMoovi(g, t, ox = 960, oy = 590, s = 3.4, pose = {}) {
       const lum = sphereLum((u - q.x) / q.r, (v - q.y) / q.r), i = Math.min(9, Math.max(2, Math.round(lum * 9)));
       ch = RAMP[i]; col = RC[Math.min(9, i + 1)]; bgk = lum;
     } else if (k === 'halo') {
-      const h2 = geo.halo, dx = u - h2.x, dy = (v - h2.y) / h2.tilt, rr2 = Math.hypot(dx, dy);
-      if (Math.abs(rr2 - h2.R) <= h2.T + 1.2) { ch = dirChar(Math.atan2(dy * h2.tilt, dx) + Math.PI / 2); col = '#E3F0FA'; bgk = 0.45; }
-      else { ch = dirChar(spokeAngle(geo, u, v)); col = '#C6E0F4'; bgk = 0.3; }
+      // ring and spokes on a braille canvas (2 x 4 dots a cell), the way TUIs draw fine lines
+      const h2 = geo.halo; g.fillStyle = '#1C3550'; g.fillRect(x, y, CW, CH);
+      for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 2; dx++) {
+        const px = x + 3.2 + dx * 4, py = y + 3.7 + dy * 4, uu = (px - ox) / s, vv = (py - oy) / s;
+        const ddx = uu - h2.x, ddy = (vv - h2.y) / h2.tilt, rr2 = Math.hypot(ddx, ddy);
+        let on = Math.abs(rr2 - h2.R) <= h2.T * 0.72, ring = on;
+        if (!on) for (const sp of h2.spokes) { const sx = sp.x - h2.x, sy = sp.y - h2.y, l2 = sx * sx + sy * sy, kk = clamp(((uu - h2.x) * sx + (vv - h2.y) * sy) / l2); if (Math.hypot(uu - h2.x - sx * kk, vv - h2.y - sy * kk) <= h2.spoke / 2 + 0.25) { on = true; break; } }
+        if (on) { g.fillStyle = ring ? '#F2F7FC' : '#A9D3EE'; g.fillRect(px - 1.3, py - 1.3, 2.6, 2.6); }
+      }
+      continue;
     } else {
       const edge = !mooviHit(geo, u + cellU, v) || !mooviHit(geo, u - cellU, v) || !mooviHit(geo, u, v - cellV) || !mooviHit(geo, u, v + cellV);
       let nx = (u - b.x) / b.rx, ny = (v - b.y) / b.ry;

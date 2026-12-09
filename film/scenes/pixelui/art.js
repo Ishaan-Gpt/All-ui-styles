@@ -260,15 +260,13 @@ export function chest(g, x, y, open, glow = 0) {
 // ---------------- Moovi's sprite ----------------
 // Rasterises his canonical geometry at native resolution: screen px (6x+3) per native column. Returns nothing:
 // writes into the ImageData-backed sprite canvas and blits it to g at (0,0) of the native frame.
-const SPR = { c: null, g: null, im: null, lab: null, tone: null };
+const SPRS = {};
 const COL = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const RAMP = [P.o0, P.mv0, P.mv1, P.mv2, P.mv3, '#FFFFFF', P.o1, P.ink, P.iris, '#FFFFFF'].map(COL);
 // sx, sy: screen position of his body centre; geom: mooviGeom; box: native rect to raster
 export function sprite(g, G, sx, sy, X0 = 100, Y0 = 18, SW = 120, SH = 128, k = 3.4) {
-  if (!SPR.c || SPR.c.width !== SW || SPR.c.height !== SH) {
-    SPR.c = new OffscreenCanvas(SW, SH); SPR.g = SPR.c.getContext('2d'); SPR.im = SPR.g.createImageData(SW, SH);
-    SPR.lab = new Int8Array(SW * SH); SPR.tone = new Int8Array(SW * SH);
-  }
+  const key = SW + 'x' + SH; let SPR = SPRS[key];
+  if (!SPR) { const c = new OffscreenCanvas(SW, SH), cg = c.getContext('2d'); SPR = SPRS[key] = { c, g: cg, im: cg.createImageData(SW, SH), lab: new Int8Array(SW * SH), tone: new Int8Array(SW * SH) }; }
   const lab = SPR.lab, tone = SPR.tone; lab.fill(0); tone.fill(-1);
   const b = G.body, h = G.halo, Lx = -0.55, Ly = -0.66, Lz = 0.51;
   const shade = (nx, ny, extra = 0) => { const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)); const I = nx * Lx + ny * Ly + nz * Lz + extra; return I; };

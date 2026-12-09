@@ -227,8 +227,8 @@ function portrait(g, t, x0, y0) {
   const pg = PORT.getContext('2d'); pg.clearRect(0, 0, 26, 25);
   const tq = Math.floor(t * 12) / 12, G = mooviGeom(tq, { halo: haloAngle(tq, t > LAND && t < 51.9 ? 2 : 1) });
   // face crop: unit centre (0,-26), ~1.25 native px per unit: 3.4*... -> screen-equivalent k for the rasteriser
-  const k = 3.4 * 2.3, sx = (x0 + 13) * 6 - 0 * k, sy = (y0 + 12) * 6 + 30 * k;
-  sprite(pg, G, sx - x0 * 6, sy - y0 * 6, 0, 0, 26, 25, k);
+  const k = 1.9; // screen px per unit inside the frame (the bust: eyes, crown, the halo's front knobs)
+  sprite(pg, G, 81, 78 + 30 * k, 0, 0, 26, 25, k);
   g.drawImage(PORT, x0, y0);
 }
 function renderNative(t, o = {}) {

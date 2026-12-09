@@ -72,7 +72,7 @@ vec4 shade(vec3 p, vec3 n, vec3 rd, float thick, float id, vec3 eyeCol, vec3 jel
   }
   vec3 L = normalize(vec3(-.55, .72, .62));
   float wrap = clamp((dot(n, L) + .45)/1.45, 0., 1.);
-  vec3 lit = col*(.40 + .66*wrap);
+  vec3 lit = col*(.56 + .52*wrap);
   lit += col*vec3(.30, .10, .22)*clamp(-n.y*.6 + .1, 0., 1.)*.5;          // pink floor bounce
   lit += col*vec3(.10, .25, .22)*clamp(n.x*.7, 0., 1.)*.35;               // mint arch bounce from the right
   vec3 r = reflect(-L, n); float rv = max(dot(r, v), 0.);
@@ -99,7 +99,7 @@ export async function setup() {
     ],
     mid: [ // sharp confetti round Moovi (pf 1.03)
       ['tri', 694, 196, 46, C.lemon], ['dot', 1246, 168, 30, C.coral], ['squig', 1236, 870, 74, C.grape], ['ring', 672, 872, 48, C.pink],
-      ['zig', 842, 118, 66, C.ink], ['cyl', 1242, 410, 48, C.sky], ['grid', 662, 610, 36, C.ink], ['tri', 1112, 132, 30, C.mint],
+      ['dot', 842, 126, 26, C.lilac], ['cyl', 1242, 410, 48, C.sky], ['grid', 662, 610, 36, C.ink], ['tri', 1112, 132, 30, C.mint],
       ['dot', 728, 400, 22, C.sky], ['half', 1262, 760, 50, C.lemon],
     ].map(([k, x, y, s, c], i) => ({ s: shapeSprite(k, s, c), x, y, i })),
     burst: ['tri', 'dot', 'squig', 'tri', 'ring', 'dot', 'zig', 'tri', 'dot', 'squig'].map((k, i) => shapeSprite(k, 26 + (i % 3) * 6, [C.coral, C.lemon, C.mint, C.pink, C.sky, C.lilac][i % 6])),
@@ -156,6 +156,14 @@ function drawMoovi(ctx, t, c) {
   ctx.fillStyle = hpat; ctx.globalAlpha = 0.3; ctx.fill(sil); ctx.fill(hp);
   ctx.restore();
   plane(ctx, c, 1);
+  // a Memphis rug under him: lilac, white dots, a squiggled ink border with a coral echo
+  ctx.save(); ctx.translate(960, 832); ctx.scale(1, 0.15);
+  const rug = new Path2D(); for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI * 2, r = 430 + 9 * Math.sin(a * 18); i ? rug.lineTo(Math.cos(a) * r, Math.sin(a) * r) : rug.moveTo(r, 0); } rug.closePath();
+  ctx.translate(14, 60); ctx.fillStyle = C.ink; ctx.fill(rug); ctx.translate(-14, -60);
+  ctx.fillStyle = C.lilac; ctx.fill(rug); ctx.save(); ctx.clip(rug); ctx.fillStyle = C.lemon; ctx.beginPath(); ctx.ellipse(0, 0, 300, 300, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = C.coral; ctx.beginPath(); ctx.ellipse(0, 0, 170, 170, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.lineWidth = 6; ctx.strokeStyle = C.ink; ctx.setTransform(ctx.getTransform().scale(1, 1)); ctx.stroke(rug);
+  ctx.restore();
   const cg = ctx.createRadialGradient(960 + m.dx, 800, 4, 960 + m.dx, 800, 200);
   cg.addColorStop(0, 'rgba(60,20,70,0.34)'); cg.addColorStop(1, 'rgba(60,20,70,0)');
   ctx.save(); ctx.translate(0, 800); ctx.scale(1, 0.16); ctx.translate(0, -800); ctx.fillStyle = cg; ctx.fillRect(700, 600, 520, 400); ctx.restore();
