@@ -48,3 +48,24 @@ Format:
 - Taste defaults: elevation = surface #E7ECF1, cards #FFF, ink #17212E, indigo #2F4FA2, coral #EF6A3E, Inter Tight;
   Moovi paper #B4D2EC / #DCEBF7 / #FBFDFF. Swissgrid = paper #F3F1EC, ink #111, red #E3241B, field #101010, board
   #C9C6BF, Inter Tight 800-300, 12 col 122/24, baseline 24. Full lists in notes/elevation.md and notes/swissgrid.md.
+
+### Builder 3: 05 liquidmetal + 06 flat
+- 05 liquidmetal -> 06 flat [15.9, 16.5): THE POOL GOES FLAT: the mercury floor surges up the frame as a liquid sheet
+  with a rounded chrome lip; the sheet is a rippled cold mirror of the flat world, and as it rises its ripples settle
+  until the mirror is perfectly still and simply is the flat frame on T. No other transition may raise a liquid
+  surface or sheet over the frame, or reveal the next style as a reflection/mirror that settles still.
+- 06 flat -> 07 clay [18.9, 19.5): THE LONG SHADOWS OPEN: every tile, the app bar, the disc and Moovi suddenly throw
+  45-degree long shadows that race across the frame; inside the shadows is the clay world (first in shade, then lit),
+  and a 45-degree shadow front sweeps up-left to take the shapes themselves (Moovi's area is only crossed by the
+  front, so one Moovi is ever visible). No other transition may use cast shadows (long, hard or soft) as the reveal
+  mask, or a diagonal 45-degree front sweep.
+- Valid from: liquidmetal 12.9 (ANCHOR at 13.5, camera moving linearly through T0), flat 15.9 (ANCHOR at 16.5).
+- Perf (headless SwiftShader): liquidmetal + flat sweep 13.5-19.4 @0.1: mean 152 ms, p95 360, max 482 (tide frames);
+  with neumorph and clay 12.9-19.5: mean 201, max 482. Flat alone: mean 32 ms. liquidmetal uses moovigl (key 'lm',
+  chrome shade, scale 0.75) and two WebGL2 contexts of its own (1920x1080 scissored chrome passes; 960x540 tide).
+- Taste defaults for the owner's yes: liquidmetal = graphite studio #07090D-#141922, cold sheen #8FB4E6, softbox
+  #F4F8FF, one procedural ENV for all chrome; Anton chrome plate "MERCURA", Inter Tight UI, JetBrains Mono numbers,
+  Fraunces title; drop pinches 14.27, hits the halo on the 14.5 beat, wave 15.0-15.7, toggle 15.5. Flat = field
+  #E9EEF1, disc #3498DB / #2980B9, tiles midnight, turquoise, amethyst, carrot, asphalt -> sunflower, alizarin, white,
+  emerald, map; Inter Tight 200/700/800; flip 17.66-18.14 (lands on 18.0), badge 17.0, calendar hop 16.75, toggle
+  18.5; shadows = tile colour x0.8, opaque. Full lists in notes/liquidmetal.md and notes/flat.md.
