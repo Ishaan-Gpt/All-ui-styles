@@ -59,3 +59,7 @@ Loop 2: 1 visible grid **9** / 2 Moovi of modules **8** / 3 numerals as structur
 Transition window checked at 30.95 / 31.1 / 31.25 / 31.4 / 31.48 (placeholder rawweb): no black or grey slot (the slot
 is swiss red), Moovi crosses the blades split, never doubled, same size (both at ANCHOR from 30.9).
 Perf: in the shared sweep above, mean 64 ms, max 134 ms.
+
+Judge round 1 (7.8) optional fixes: column tint removed from the acetate (only the two phasing columns tint), the
+pasteboard is now a deep green-grey self-healing cutting mat (1 cm grid, 5 cm rules, edge numbers, knife scores) and
+the sheet casts a baked soft contact + cast shadow on it. Depth 7 -> 8.

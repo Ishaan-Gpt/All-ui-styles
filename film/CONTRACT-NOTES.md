@@ -44,7 +44,7 @@ Format:
   swissMoovi(ctx, t, { reveal })) instead of api.renderScene, so the swiss page can be drawn without its Moovi during
   the hand-over; elevation's setup() calls swissgrid's prepare(), so it works with or without swissgrid loaded.
   Swissgrid composites rawweb via api.renderScene (built against the placeholder).
-- Perf (headless SwiftShader, sweep 25.5-31.5 step 0.05): mean 64 ms, p95 105, max 134.
+- Perf (headless SwiftShader, sweep 25.5-31.5 step 0.05, after judge fixes): mean 88 ms, p95 143, max 195.
 - Taste defaults: elevation = surface #E7ECF1, cards #FFF, ink #17212E, indigo #2F4FA2, coral #EF6A3E, Inter Tight;
   Moovi paper #B4D2EC / #DCEBF7 / #FBFDFF. Swissgrid = paper #F3F1EC, ink #111, red #E3241B, field #101010, board
   #C9C6BF, Inter Tight 800-300, 12 col 122/24, baseline 24. Full lists in notes/elevation.md and notes/swissgrid.md.

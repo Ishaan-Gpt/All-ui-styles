@@ -68,3 +68,12 @@ Loop 2: 1 two-shadow elevation **8** / 2 ink ripple **8** / 3 Moovi paper stack 
 Transition window checked at 27.9 / 28.05 / 28.2 / 28.32 / 28.42 / 28.48: no black or grey frame, one Moovi (paper
 until his swiss modules land on him, then the swiss figure), no size jump (same geometry, ANCHOR from 27.9).
 Perf (sweep 25.5-31.5 step 0.05, both scenes): mean 64 ms, p95 105, max 134.
+
+Judge round 1 (7.0, below bar) fixes: search field reflowed left (x 136-606) so the halo never covers it; the ghost
+"Evening" word and its label cut; cards are now hand-cut stock (outline wanders 0.75 px, a cut-thickness ply and a
+light catch on the cut), long paper fibres over every card, ink bleed on all printed type; Moovi's sheets offset
+3.2 units down-right with 34% inner shadows, his cast shadow on the surface at 46% and offset further.
+09->10 convergence: sheets flatten 27.95-28.2, the paper wheel soaks to swiss red 27.98-28.24, the swiss plate cuts
+score the paper body; modules land with a 7-unit slide (was 22) finishing by 28.4. Checked 27.95/28.1/28.2/28.3/
+28.38/28.45/28.48: no white->red pop, nothing rearranges after 28.3.
+Loop 3: 1:8 2:8 3:9 4:7 5:9 6:8 7:9 8:8 9:8 10:7 11:7 12:7 13:8 14:7 15:9. Perf: mean 88 ms, p95 143, max 195.

@@ -29,9 +29,43 @@ export function grainFill(g, tile, x, y, w, h, alpha = 1) {
     for (let xx = Math.floor(x / tile.width) * tile.width; xx < x + w; xx += tile.width) g.drawImage(tile, xx, yy);
   g.restore();
 }
+export const INK = { bleed: false };
 export function txt(g, s, x, y, size, weight = 400, col = C.ink, o = {}) {
-  g.save(); g.font = `${o.italic ? 'italic ' : ''}${weight} ${size}px ${o.font || FONT.sans}`; g.letterSpacing = (o.ls || 0) + 'px';
+  g.save(); if (INK.bleed) { g.shadowColor = col; g.shadowBlur = 1.1; } g.font = `${o.italic ? 'italic ' : ''}${weight} ${size}px ${o.font || FONT.sans}`; g.letterSpacing = (o.ls || 0) + 'px';
   g.textAlign = o.align || 'left'; g.textBaseline = o.base || 'alphabetic'; g.fillStyle = col; g.fillText(s, x, y); g.restore();
+}
+// visible paper fibres: long thin curved strands, light and dark (tileable), for multiply/overlay on card stock
+export function fibreTile(size = 512, seed = 17, n = 900) {
+  const [c, g] = oc(size, size), r = rng(seed); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = r() * size, y = r() * size, a = r() * Math.PI * 2, l = 10 + Math.pow(r(), 2) * 60, b = (r() - 0.5) * 1.4, dark = r() < 0.7;
+    const col = dark ? `rgba(120,135,155,${0.10 + r() * 0.16})` : `rgba(255,255,255,0.9)`;
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) {
+      const sx = x + ox, sy = y + oy; if (sx < -80 || sx > size + 80 || sy < -80 || sy > size + 80) continue;
+      g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + Math.cos(a) * l * 0.5, sy + Math.sin(a) * l * 0.5, sx + Math.cos(a + b) * l, sy + Math.sin(a + b) * l);
+      g.lineWidth = 0.5 + r() * 0.7; g.strokeStyle = col; g.stroke();
+    }
+  }
+  return c;
+}
+// a cut card edge: rounded rect whose outline wanders a fraction of a pixel (hand-cut stock), as a Path2D
+export function cutPath(w, h, r, seed = 1, amp = 0.7) {
+  const p = new Path2D(), R = rng(seed), pts = [], per = 2 * (w + h), n = Math.max(24, Math.round(per / 6));
+  const at = (d) => { // point on the rounded rect perimeter at distance d, with its outward normal
+    const base = new Path2D(); return d; };
+  const box = (k) => { // param k 0..1 along perimeter (rectangle approx, corners rounded after)
+    let d = k * per; if (d < w) return [d, 0, 0, -1]; d -= w; if (d < h) return [w, d, 1, 0]; d -= h; if (d < w) return [w - d, h, 0, 1]; d -= w; return [0, h - d, -1, 0]; };
+  let ph = R() * 10;
+  for (let i = 0; i < n; i++) {
+    let [x, y, nx, ny] = box(i / n);
+    // round the corners
+    const cx = Math.min(Math.max(x, r), w - r), cy = Math.min(Math.max(y, r), h - r), dx = x - cx, dy = y - cy, dl = Math.hypot(dx, dy);
+    if (dl > r) { x = cx + dx / dl * r; y = cy + dy / dl * r; nx = dx / dl; ny = dy / dl; }
+    const j = amp * (Math.sin(i * 0.9 + ph) * 0.5 + (R() - 0.5));
+    pts.push([x + nx * j, y + ny * j]);
+  }
+  p.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]); p.closePath();
+  return p;
 }
 // shadow sprite of a rounded rect at elevation e (key + ambient), offsets baked in. returns {c, pad}
 export function bakeShadow(w, h, r, e, k = 1) {

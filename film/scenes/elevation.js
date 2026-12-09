@@ -13,7 +13,7 @@
 // the swiss page inside; Moovi stays topmost, his sheets flatten to 0 dp and swiss grid modules snap onto him (BUILT)
 // / 5 shadows collapse into grid lines (unreadable in 0.6 s).
 import { W, H, TL, ANCHOR, clamp, lerp, inv, smooth, E, bez, kf, spring, logScale, noise1, layer, mooviGeom, mooviPath, haloPath, haloRing, MOOVI } from '../core.js';
-import { C, oc, grainTile, grainFill, txt, bakeShadow, icon, art, avatar } from './elevation/ui.js';
+import { C, oc, grainTile, grainFill, txt, bakeShadow, icon, art, avatar, fibreTile, cutPath, INK } from './elevation/ui.js';
 import * as SG from './swissgrid.js';
 
 const [T0, T1] = TL.elevation, TT = T1 - 0.6;           // transition out starts 27.9
@@ -65,20 +65,26 @@ const waveLift = (t, x, y) => { if (t < TOUCH) return 0; const d = Math.hypot(x 
 function mooviState(t) {
   const up = spring(t - TOUCH - 0.04, 1.6, 0.5), down = E.inOut(inv(27.3, 27.8, t));
   const lift = 8 * up * (1 - down);                       // 12 -> 20 dp
-  const flat = smooth(inv(TT + 0.15, TT + 0.45, t));       // flatten onto the swiss page
+  const flat = smooth(inv(TT + 0.05, TT + 0.3, t));        // flatten onto the swiss page
+  const red = smooth(inv(TT + 0.08, TT + 0.34, t));
   const wave = smooth(inv(26.3, 26.55, t)) * (1 - smooth(inv(27.15, 27.4, t)));
-  return { e: 12 + lift * (1 - flat), sep: (2.0 + lift * 0.42) * (1 - flat), flat, wave, lift };
+  return { e: 12 + lift * (1 - flat), sep: (3.2 + lift * 0.45) * (1 - flat), flat, wave, lift, red };
 }
 
 // ---------------- setup: bake every sheet ----------------
 function bakeCard(cd) {
-  const [c, g] = oc(cd.w, cd.h);
-  g.beginPath(); g.roundRect(0, 0, cd.w, cd.h, cd.r); g.save(); g.clip();
+  const big = cd.id === 'rail' || cd.id === 'bar', [c, g] = oc(cd.w + 3, cd.h + 3);
+  const cp = big ? null : cutPath(cd.w, cd.h, cd.r, cd.w * 7 + cd.h, 0.75);
+  if (cp) { g.save(); g.translate(0.9, 1.8); g.fillStyle = '#C9D2DD'; g.fill(cp); g.restore();     // the stock's cut thickness
+            g.save(); g.translate(0.5, 0.9); g.fillStyle = '#E4E9EF'; g.fill(cp); g.restore(); }
+  g.save(); if (cp) g.clip(cp); else { g.beginPath(); g.rect(0, 0, cd.w, cd.h); g.clip(); }
   g.fillStyle = cd.id === 'rail' ? C.rail : C.card; g.fillRect(0, 0, cd.w, cd.h);
-  grainFill(g, D.grain, 0, 0, cd.w, cd.h, 0.55);
+  grainFill(g, D.grain, 0, 0, cd.w, cd.h, 0.55); grainFill(g, D.fibre, 0, 0, cd.w, cd.h, 0.6);
   // light top edge (paper catches the key)
-  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, 0, cd.w, 1);
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(0, 0, cd.w, 1.2);
   g.restore();
+  if (cp) { g.save(); g.clip(cp); g.translate(0.8, 1.0); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,0.95)'; g.stroke(cp); g.restore(); }
+  INK.bleed = true;
   const X = cd.id === 'rail' ? 700 : cd.id === 'bar' ? 700 : 0, Y = cd.id === 'bar' ? 300 : cd.id === 'rail' ? -88 : 0; // world->local helpers
   g.save(); g.translate(X, Y);
   if (cd.id === 'bar') {
@@ -87,11 +93,11 @@ function bakeCard(cd) {
     ['For you', 'Mixes', 'Radio', 'Saved', 'Live'].forEach((s, i) => txt(g, s, 680 + i * 150, -78, 17, 600, i === 0 ? C.ink : C.ink2, { align: 'center' }));
     txt(g, 'Tue 18:40', 1840, -84, 15, 500, C.ink3, { align: 'right' });
     g.fillStyle = C.line; g.fillRect(-700, -40, 3320, 1);
-    icon(g, 'menu', 60, 44, 26, C.ink);
-    g.fillStyle = '#EDF1F5'; g.beginPath(); g.roundRect(640, 16, 640, 56, 28); g.fill();
+    icon(g, 'menu', 72, 44, 26, C.ink);
+    g.fillStyle = '#EDF1F5'; g.beginPath(); g.roundRect(136, 16, 470, 56, 28); g.fill();
     g.strokeStyle = 'rgba(16,30,52,0.06)'; g.lineWidth = 1; g.stroke();
-    icon(g, 'search', 676, 44, 22, C.ink2); txt(g, 'Search mixes, moods, people', 704, 50, 16, 400, C.ink3);
-    txt(g, '⌘K', 1248, 50, 13, 600, C.ink3, { align: 'right' });
+    icon(g, 'search', 172, 44, 22, C.ink2); txt(g, 'Search mixes, moods', 200, 50, 16, 400, C.ink3);
+    txt(g, '⌘K', 576, 50, 13, 600, C.ink3, { align: 'right' });
     icon(g, 'bell', 1696, 44, 24, C.ink2); g.fillStyle = C.acc; g.beginPath(); g.arc(1706, 33, 4.5, 0, Math.PI * 2); g.fill();
     avatar(g, 1790, 44, 22, C.pri, 'M'); g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(1790, 44, 22, 0, Math.PI * 2); g.stroke();
     // far right / far left bits revealed by the pull-back
@@ -167,6 +173,7 @@ function bakeCard(cd) {
       g.fillStyle = C.line; if (i < 3) g.fillRect(88, y + 85, cd.w - 88, 1);
     });
   }
+  INK.bleed = false;
   return c;
 }
 function chip(g, x, y, w, s, sel) {
@@ -182,7 +189,7 @@ function chip(g, x, y, w, s, sel) {
 async function setup() {
   if (D) return;
   D = {};
-  D.grain = grainTile(256, 5, 1); D.grainM = grainTile(256, 9, 1.6);
+  D.grain = grainTile(256, 5, 1); D.grainM = grainTile(256, 9, 1.6); D.fibre = fibreTile(512, 17, 1100);
   D.cards = {};
   for (const cd of CARDS) {
     D.cards[cd.id] = { img: bakeCard(cd), lo: bakeShadow(cd.w, cd.h, cd.r, cd.e), hi: bakeShadow(cd.w, cd.h, cd.r, cd.e + 4) };
@@ -287,10 +294,10 @@ function sheetPaths(g) {
 }
 function paperSheet(ctx, path, col, edge, pxs, sep, k, t, M, rip) {
   // k = sheet index (0 bottom). sheet offset toward the camera-up; shadow onto the sheet below.
-  const ox = -0.22 * sep * k, oy = -0.95 * sep * k;
+  const ox = -0.5 * sep * k, oy = -0.9 * sep * k;
   ctx.save(); ctx.translate(ox, oy);
   if (k > 0 && sep > 0.02) {
-    ctx.save(); ctx.shadowColor = `rgba(16,34,62,${0.2 + 0.08 * sep / 4})`; ctx.shadowBlur = (2 + sep * 2.4) * pxs; ctx.shadowOffsetX = sep * 0.35 * pxs; ctx.shadowOffsetY = sep * 1.05 * pxs;
+    ctx.save(); ctx.shadowColor = `rgba(16,34,62,${0.34 + 0.06 * sep / 4})`; ctx.shadowBlur = (1.5 + sep * 1.6) * pxs; ctx.shadowOffsetX = sep * 0.5 * pxs; ctx.shadowOffsetY = sep * 0.9 * pxs;
     ctx.fillStyle = edge; ctx.fill(path); ctx.restore();
   }
   ctx.save(); ctx.translate(0.45, 0.85); ctx.fillStyle = edge; ctx.fill(path); ctx.restore(); // the cut edge (paper thickness)
@@ -310,7 +317,7 @@ function paperSheet(ctx, path, col, edge, pxs, sep, k, t, M, rip) {
   ctx.restore();
 }
 function paperEyes(ctx, g, sep, pxs) {
-  const o = -0.95 * sep * 3, ox = -0.22 * sep * 3;
+  const o = -0.9 * sep * 2.6, ox = -0.5 * sep * 2.6;
   for (const e of g.eyes) {
     ctx.save(); ctx.translate(e.x + ox, e.y + o);
     ctx.save(); ctx.shadowColor = 'rgba(10,20,40,0.35)'; ctx.shadowBlur = (1.2 + sep) * pxs; ctx.shadowOffsetY = (0.5 + sep * 0.8) * pxs;
@@ -327,8 +334,14 @@ function paperEyes(ctx, g, sep, pxs) {
     ctx.restore();
   }
 }
-function paperHalo(ctx, g, sepH, pxs) {
+const mixHex = (a, b, k) => { const A = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16)); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+function paperHalo(ctx, g, sepH, pxs, red = 0) {
   const h = g.halo, ring = haloRing(g), hp = haloPath(g);
+  if (red > 0) { // the ink soaks the paper wheel swiss red before the modules land
+    ctx.strokeStyle = ctx.fillStyle = mixHex('#FFFFFF', '#E3241B', red);
+    ctx.save(); ctx.translate(0.6 * (1 - red), 1.4 * (1 - red)); ctx.fillStyle = ctx.strokeStyle = mixHex('#A9C9E4', '#B81A13', red); ctx.lineWidth = h.T * 2 + 1.2; ctx.stroke(ring); ctx.fill(hp); ctx.restore();
+    ctx.strokeStyle = ctx.fillStyle = mixHex('#FFFFFF', '#E3241B', red); ctx.lineWidth = h.T * 2; ctx.stroke(ring); ctx.fill(hp); return;
+  }
   // under-ply (ice) offset as thickness, its shadow on the body below is drawn with the world shadow
   ctx.save(); ctx.translate(0.6 + sepH * 0.25, 1.4 + sepH * 0.7);
   ctx.strokeStyle = '#A9C9E4'; ctx.fillStyle = '#A9C9E4'; ctx.lineWidth = h.T * 2 + 1.2; ctx.stroke(ring); ctx.fill(hp); ctx.restore();
@@ -344,13 +357,13 @@ function drawMooviShadow(ctx, c, t, g, M, alpha) {
   const [L, lg] = layer('el-msh', 480, 270), [L2, lg2] = layer('el-msh2', 480, 270);
   lg.clearRect(0, 0, 480, 270); lg2.clearRect(0, 0, 480, 270);
   const s = pscale(c, M.e) * ANCHOR.s;
-  const put = (ex, k) => { const [sx, sy] = toScreen(c, M.e, 960, 590); lg.setTransform(s / 4, 0, 0, s / 4, (sx + ex * 0.35 * c.z) / 4, (sy + ex * 1.0 * c.z) / 4); };
+  const put = (ex, k) => { const [sx, sy] = toScreen(c, M.e, 960, 590); lg.setTransform(s / 4, 0, 0, s / 4, (sx + ex * 0.6 * c.z) / 4, (sy + ex * 1.35 * c.z) / 4); };
   lg.fillStyle = '#000';
   put(M.e - 0); lg.fill(mooviPath(g));
   put(M.e + 10); lg.fill(haloPath(g)); lg.lineWidth = g.halo.T * 2; lg.strokeStyle = '#000'; lg.stroke(haloRing(g));
   lg2.filter = `blur(${(1.2 + M.e * 0.2)}px)`; lg2.drawImage(L, 0, 0);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(960, 540); ctx.rotate(c.r); ctx.translate(-960, -540);
-  ctx.globalAlpha = alpha * (0.3 - M.lift * 0.008); ctx.globalCompositeOperation = 'multiply';
+  ctx.globalAlpha = alpha * (0.46 - M.lift * 0.012); ctx.globalCompositeOperation = 'multiply';
   ctx.drawImage(L2, 0, 0, W, H); ctx.restore();
 }
 export function drawPaperMoovi(ctx, c, t, M) {
@@ -361,8 +374,12 @@ export function drawPaperMoovi(ctx, c, t, M) {
   paperSheet(ctx, P0, '#B4D2EC', '#8FB6DA', pxs, sep, 0, t, M, true);
   paperSheet(ctx, P1, '#DCEBF7', '#B9D3EA', pxs, sep, 1, t, M, true);
   paperSheet(ctx, P2, '#FBFDFF', '#D2E3F2', pxs, sep, 2, t, M, true);
+  if (M.red > 0) { // the swiss plate cuts score the flattened paper (his axis, a line under the eyes)
+    const b = g.body; ctx.save(); ctx.clip(P0); ctx.fillStyle = `rgba(16,16,16,${M.red})`;
+    ctx.fillRect(b.x - 0.7, b.y - b.ry, 1.4, b.ry * 2); ctx.fillRect(b.x - b.rx, b.y + 13 - 0.7, b.rx * 2, 1.4);
+    ctx.fillStyle = `rgba(198,223,243,${0.6 * M.red})`; ctx.fillRect(b.x - b.rx, b.y + 13.7, b.rx * 2, b.ry); ctx.restore(); }
   paperEyes(ctx, g, sep, pxs);
-  ctx.save(); ctx.translate(-0.22 * sep * 4, -0.95 * sep * 4); paperHalo(ctx, g, sep * 2.2, pxs); ctx.restore();
+  ctx.save(); ctx.translate(-0.5 * sep * 3, -0.9 * sep * 3); paperHalo(ctx, g, sep * 2.2, pxs, M.red || 0); ctx.restore();
   return g;
 }
 
@@ -371,8 +388,6 @@ function renderWorld(ctx, t, c) {
   ctx.fillStyle = C.surf; ctx.fillRect(0, 0, W, H);
   plane(ctx, c, 0); ctx.drawImage(D.surf, -700, -400, 3320, 1900);
   // printed display type on the surface (0 dp) behind Moovi
-  txt(ctx, 'Evening', 672, 352, 190, 300, '#D4DCE5', { ls: -6 });
-  txt(ctx, 'FOR YOU · TUESDAY', 680, 172, 14, 700, '#A3AEBB', { ls: 3 });
   // the touch wave crossing the surface
   if (t > TOUCH) { const r = waveR(t), a = clamp(1 - r / 2600) * clamp((t - TOUCH) / 0.1);
     ctx.lineWidth = 60; ctx.strokeStyle = `rgba(41,77,143,${0.035 * a})`; ctx.beginPath(); ctx.arc(987, 624, Math.max(1, r - 30), 0, Math.PI * 2); ctx.stroke();
@@ -438,7 +453,7 @@ function render(ctx, t, api) {
     ctx.restore();
     ctx.restore();
   }
-  const reveal = inv(TT + 0.32, TT + 0.57, t);
+  const reveal = inv(TT + 0.24, TT + 0.5, t);
   if (reveal < 1) drawPaperMoovi(ctx, c, t, M);
   // the defocused foreground sheet at 64 dp (off frame at ANCHOR)
   plane(ctx, c, 64); ctx.drawImage(D.fg, 1900, -400, 1100, 800);

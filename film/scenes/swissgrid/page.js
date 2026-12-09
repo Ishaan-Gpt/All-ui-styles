@@ -89,24 +89,28 @@ export function bakePage() {
 // pasteboard: neutral grey board, crop marks and a tone strip outside the page
 export function bakeBoard() {
   const [c, g] = oc(1400, 900); g.scale(0.5, 0.5); g.translate(400, 360);   // world -400..2400, -360..1440
-  g.fillStyle = K.board; g.fillRect(-400, -360, 2800, 1800);
+  // a self-healing cutting mat under the sheet: deep green-grey, 1 cm grid, 5 cm rules, edge numbers, knife scores
+  g.fillStyle = '#34423C'; g.fillRect(-400, -360, 2800, 1800);
   grain(g, 2800, 1800, 4, 0.0);
-  g.strokeStyle = '#222'; g.lineWidth = 1.5;
+  for (let x = -400; x <= 2400; x += 40) { g.fillStyle = (x % 200 === 0) ? 'rgba(220,235,225,0.32)' : 'rgba(220,235,225,0.14)'; g.fillRect(x, -360, x % 200 === 0 ? 2 : 1.2, 1800); }
+  for (let y = -360; y <= 1440; y += 40) { g.fillStyle = (y % 200 === 0) ? 'rgba(220,235,225,0.32)' : 'rgba(220,235,225,0.14)'; g.fillRect(-400, y, 2800, y % 200 === 0 ? 2 : 1.2); }
+  for (let x = -400; x <= 2400; x += 200) T(g, String((x + 400) / 40), x + 6, -330, 22, 600, 'rgba(220,235,225,0.5)');
+  for (let y = -200; y <= 1400; y += 200) T(g, String((y + 360) / 40), 2330, y - 6, 22, 600, 'rgba(220,235,225,0.5)');
+  { const r = rng(9); g.strokeStyle = 'rgba(10,16,14,0.35)'; g.lineWidth = 2; for (let i = 0; i < 40; i++) { const x = r() * 2800 - 400, y = r() * 1800 - 360, a = r() * Math.PI, l = 60 + r() * 260; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } }
+  g.strokeStyle = '#E8EEE9'; g.lineWidth = 1.5;
   for (const [x, y, sx, sy] of [[0, 0, -1, -1], [1920, 0, 1, -1], [1920, 1080, 1, 1], [0, 1080, -1, 1]]) {
     g.beginPath(); g.moveTo(x + sx * 20, y); g.lineTo(x + sx * 70, y); g.moveTo(x, y + sy * 20); g.lineTo(x, y + sy * 70); g.stroke();
     g.beginPath(); g.arc(x + sx * 46, y + sy * 46, 12, 0, Math.PI * 2); g.moveTo(x + sx * 46 - 18, y + sy * 46); g.lineTo(x + sx * 46 + 18, y + sy * 46); g.moveTo(x + sx * 46, y + sy * 46 - 18); g.lineTo(x + sx * 46, y + sy * 46 + 18); g.stroke();
   }
   ['#111', '#444', '#888', '#BBB', '#E3241B', '#F3F1EC'].forEach((col, i) => { g.fillStyle = col; g.fillRect(1960 + 4, 360 + i * 60, 44, 56); });
-  T(g, 'MOOVI RASTER 04 · 1/1', 1968, 760, 13, 600, '#333', { ls: 1 });
-  g.save(); g.translate(1990, 320); g.rotate(-Math.PI / 2); T(g, 'SHEET A', 0, 0, 13, 700, '#333', { ls: 2 }); g.restore();
+  T(g, 'MOOVI RASTER 04 · 1/1', 1968, 760, 13, 600, '#DDE6E0', { ls: 1 });
+  g.save(); g.translate(1990, 320); g.rotate(-Math.PI / 2); T(g, 'SHEET A', 0, 0, 13, 700, '#DDE6E0', { ls: 2 }); g.restore();
   return c;
 }
 // acetate overlay: column fills + column edge hairlines + registration crosses, transparent film
 export function bakeAcetate() {
   const [c, g] = oc(2000, 1160); g.translate(40, 40);                    // world -40..1960, -40..1120
-  g.fillStyle = 'rgba(227,36,27,0.032)';
-  for (let i = 0; i < 12; i++) g.fillRect(colX(i), -40, G.CW, 1160);
-  g.fillStyle = 'rgba(227,36,27,0.32)';
+    g.fillStyle = 'rgba(227,36,27,0.32)';
   for (let i = 0; i < 12; i++) { g.fillRect(colX(i), -40, 1, 1160); g.fillRect(colR(i) - 1, -40, 1, 1160); }
   for (let i = 0; i < 12; i++) T(g, String(i + 1), colX(i) + 4, 18, 11, 600, 'rgba(227,36,27,0.85)', { font: FONT.mono });
   g.strokeStyle = 'rgba(227,36,27,0.7)'; g.lineWidth = 1;
@@ -114,5 +118,13 @@ export function bakeAcetate() {
   // film edge
   g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2; g.strokeRect(-39, -39, 1998, 1158);
   g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1; g.strokeRect(-37, -37, 1994, 1154);
+  return c;
+}
+
+// the sheet's soft contact + cast shadow on the mat (baked blurred, quarter res)
+export function bakeSheetShadow() {
+  const [c, g] = oc(560, 380); g.scale(0.25, 0.25); g.translate(160, 160);
+  g.filter = 'blur(7px)'; g.fillStyle = 'rgba(0,0,0,0.55)'; g.fillRect(14, 26, 1920, 1080);
+  g.filter = 'blur(2px)'; g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(2, 4, 1920, 1080);
   return c;
 }

@@ -15,11 +15,11 @@
 // the twelve grid columns turn on their vertical axes left to right in phase, each blade's back face is the next page;
 // the slot behind a turning blade is swiss red (BUILT) / 5 a red rule sweeps (a wipe).
 import { W, H, TL, ANCHOR, clamp, lerp, inv, smooth, E, bez, kf, logScale, mooviGeom, haloAngle, noise1, layer, MOOVI } from '../core.js';
-import { G, K, SC, colX, colR, ROWS, INDEX, T, TN, bakePage, bakeBoard, bakeAcetate } from './swissgrid/page.js';
+import { G, K, SC, colX, colR, ROWS, INDEX, T, TN, bakePage, bakeBoard, bakeAcetate, bakeSheetShadow } from './swissgrid/page.js';
 
 const [T0, T1] = TL.swissgrid, TT = T1 - 0.6;
 let S = null;
-export async function prepare() { if (S) return; S = { page: bakePage(), board: bakeBoard(), acet: bakeAcetate() }; }
+export async function prepare() { if (S) return; S = { page: bakePage(), board: bakeBoard(), acet: bakeAcetate(), sh: bakeSheetShadow() }; }
 
 // ---------------- camera: precise, stepped on beats (one column), back to ANCHOR by TT ----------------
 function cam(t) {
@@ -52,7 +52,7 @@ export function swissMoovi(ctx, t, o = {}) {
   plane(ctx, c, 1); ctx.translate(960, 590); ctx.scale(ANCHOR.s, ANCHOR.s);
   const b = g.body, gap = 0.7, mods = [];
   // reveal (elevation's hand-over): module i slides in along one axis and lands opaque
-  const rv = (i, n, dir) => { if (o.reveal == null) return [0, 0, true]; const d = i / n * 0.62, p = clamp((o.reveal - d) / 0.38); if (p <= 0) return [0, 0, false]; const k = 1 - E.hard(p); return [dir[0] * 22 * k, dir[1] * 22 * k, true]; };
+  const rv = (i, n, dir) => { if (o.reveal == null) return [0, 0, true]; const d = i / n * 0.62, p = clamp((o.reveal - d) / 0.38); if (p <= 0) return [0, 0, false]; const k = 1 - E.out(p); return [dir[0] * 7 * k, dir[1] * 7 * k, true]; };
   // order: quadrants, arms, feet, hands, eyes, halo
   const Q = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   const qOff = Q.map(([sx, sy]) => manh(ex, sx, sy));
@@ -162,11 +162,11 @@ export function renderWorld(ctx, t, o = {}) {
   if (!S) return;
   const c = o.cam || cam(t);
   ctx.save();
-  ctx.fillStyle = K.board; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#34423C'; ctx.fillRect(0, 0, W, H);
   plane(ctx, c, 0.88); ctx.drawImage(S.board, -400, -360, 2800, 1800);
   plane(ctx, c, 1);
   // page shadow on the board, then the page
-  ctx.fillStyle = 'rgba(0,0,0,0.10)'; ctx.fillRect(6, 10, 1920, 1080); ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(2, 4, 1920, 1080);
+  ctx.drawImage(S.sh, -160, -160, 2240, 1520);
   ctx.drawImage(S.page, 0, 0, 1920, 1080);
   dynamicPage(ctx, t, c);
   if (!o.noMoovi) { swissMoovi(ctx, t, { cam: c }); }
