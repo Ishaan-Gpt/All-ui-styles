@@ -74,17 +74,17 @@ Format:
 - 07 clay -> 08 liquidglass [21.9, 22.5): THROUGH THE DONUT: the soft, out-of-focus peach clay donut that floats in
   the top-left foreground all shot is flicked at the lens when Moovi pokes "Squish!"; it swings in front of him with
   its hole lined up on his face and rushes at the camera (log-even growth, deepening defocus); inside the hole is the
-  liquid-glass world, the clay ring sweeps out past every edge and the hole is the whole frame on 22.5. The opaque ring
+  liquid-glass world, the sharp clay ring (it thins as it nears) sweeps out past every edge by T-0.07. The opaque ring
   hides the clay Moovi while the hole shows the glass one at the same ANCHOR. No other transition may fly the camera
   through a hole or ring in a foreground object (donut, ring, keyhole, portal, tunnel) to reveal the next style.
 - 08 liquidglass -> 09 elevation [24.9, 25.5): THE GLASS ROD: a solid clear glass cylinder rolls across the full height
-  of the frame from left to right; the paper world lies behind it, the glass world ahead, and inside the rod the seam
-  is refracted (flipped and magnified), with dark limbs, a hot specular line and the rod's shadow on the outgoing
-  world. No other transition may sweep a lens, rod, cylinder or magnifier across the frame as the wipe.
+  of the frame from left to right; the paper world lies behind it, the glass world ahead, and inside the rod each half
+  magnifies what lies under it (two crisp scaled blits, a faint seam at the axis), with dark limbs, a hot specular
+  line and the rod's shadow on the outgoing world. No other transition may sweep a lens, rod, cylinder or magnifier across the frame as the wipe.
 - Valid from: clay 18.9 (ANCHOR, camera z = 1 until 19.5), liquidglass 21.9 (Moovi pinned at ANCHOR scale for the
   whole span). Both scenes warm their shaders and first-use textures in setup().
-- Perf (headless SwiftShader): clay 19.5-21.85 mean 146 / max 198 ms; donut window mean 280 / max 336; liquidglass
-  22.5-24.85 mean 163 / max 218; rod window (with elevation) mean 267 / max 374. clay uses moovigl (clay shade, key
+- Perf (headless SwiftShader): clay 19.5-21.85 mean 146 / max 198 ms; donut window mean 321 / max 370 (fix round 1); liquidglass
+  22.5-24.85 mean 163 / max 218; rod window (with elevation) mean 231 / max 331 (fix round 1). clay uses moovigl (clay shade, key
   'clay', scale 0.9); liquidglass has its own WebGL2 lens pass (2D SDF glass incl. Moovi, at 1/1.25 res).
 - Taste defaults: clay = ground #F3EDF8 -> #E9E1F2, mint #BDEBD7, butter #FFE9A6, peach #FFD2BE, lavender #D8CBFA,
   sky #C8E3FA, coral CTA #FF8E78, ink #2E2A4F; Bricolage Grotesque 800 + Inter Tight; hop 20.2-21.0, land on the 21.0

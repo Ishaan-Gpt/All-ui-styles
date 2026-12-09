@@ -73,3 +73,16 @@ Dusk lagoon palette (indigo `#1B1F4A` -> rose `#C2577A` -> apricot `#F59A6B`); g
 `#CFE6F7` 10 %; light from the top-left; bevel 30 px on controls, Moovi a full dome; dispersion 8 %. Inter Tight
 600/700. Copy: "Lumo Bay", "Sat 14 / 7:42 PM / 21°", "Day Dusk Night", "Drift Lines / Ovi Sol", "Tide 0.8 m",
 "Moments", tabs "Home Explore Saved You". Merge 23.25, snap 23.85, flex 24.0-24.45, rod 24.9-25.5.
+
+## Fix round 1 (blind judge wave 1: liquidglass 7.6, transition 6)
+- Rod: no more 3 px strips. Inside the rod each half is ONE crisp scaled blit (x1.39 magnifier) of what lies under it:
+  paper under the trailing half, glass under the leading half, a faint seam line at the axis; lighter limb shading.
+  Width 130 px, eased E.inOut, clears the frame by T-0.04. Checked 25.0/25.15/25.3/25.42: both worlds crisp, no
+  leftover purple over the paper.
+- Water: hard 1-4 px ripple scanlines replaced by soft blurred wave ellipses and blurred glints (no streaks under the
+  tab bar, the carousel or the water).
+- "0.8 m": the unit is placed from the measured number width. The bead off "Lumo Bay" moved beside "Moments".
+- Carousel: paged snaps (23.0, 24.3) instead of a continuous scroll; the leaving card tucks back, shrinks and fades
+  instead of being cropped at the left edge.
+- Rescored: 8 photo world 8, 9 live content 8, 14 transition 8.
+- Perf after fix: 22.5-24.85 mean 172 / max 199 ms; rod window mean 231 / max 331 ms.

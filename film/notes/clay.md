@@ -80,3 +80,14 @@ Ground `#F3EDF8`->`#E9E1F2`; cards mint `#BDEBD7`, butter `#FFE9A6`, peach `#FFD
 shadows (14,22) blur 40. Hop: crouch 20.2, take-off 20.5, land 21.0 (beat), poke 21.9, donut flight 21.94-22.5 (log-even
 growth, defocus blur 14 -> 26 px, peach `#FFD9C8` / `#C97A62`).
 Copy: "Hi, Moovi", "Bounce streak", "Squish mode", "Soft landing", "Plum Rain / Kelo & Nimo", "Squish!".
+
+## Fix round 1 (blind judge wave 1: clay 7.4, transition 6)
+- Transition: the donut is now drawn SHARP at full res (tube shading, top-left key, gloss bloom, matte grain, light lip
+  line, coloured shadow); the ring thins as it nears (perspective) so it never covers most of the frame; it is fully
+  out of frame by T-0.07, and the last frames are the liquid-glass frame itself (no vignette left at T-0.05).
+- Far dashboard blurred 5 -> 13 px (no half-legible words). Clay micro-texture softened (low-frequency only, overlay
+  0.16 -> 0.08), frame grain 0.035 -> 0.018. Stronger warm key light pool top-left (soft-light + screen). Contact
+  shadow under Moovi 0.42 -> 0.62 with a wider falloff, coloured silhouette shadow 0.34 -> 0.46. The poke on "Squish!"
+  now squashes Moovi (13 % about his feet, with a small rebound).
+- Rescored: 13 texture 8, 11 light 8, 14 transition 8 (crisp ring, both images legible at every sub-step 21.95/22.1/
+  22.2/22.3/22.38/22.45). Perf: 19.5-21.85 mean 146 / max 205 ms; window mean 321 / max 370 ms.

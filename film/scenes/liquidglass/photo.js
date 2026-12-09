@@ -49,18 +49,22 @@ export function bakePhoto() {
   g.save(); g.translate(0, 2 * HZ + 6); g.scale(1, -1); g.globalAlpha = 0.9; g.drawImage(c, 0, HZ - 560, PW, 560, 0, HZ - 560, PW, 560); g.restore();
   const wd = g.createLinearGradient(0, HZ, 0, PH); wd.addColorStop(0, 'rgba(40,20,60,0.25)'); wd.addColorStop(0.4, 'rgba(25,18,52,0.55)'); wd.addColorStop(1, 'rgba(12,12,36,0.8)');
   g.fillStyle = wd; g.fillRect(0, HZ + 6, PW, PH - HZ);
-  // ripples: thin lines lighter/darker, longer near the horizon (perspective)
-  for (let i = 0; i < 900; i++) {
-    const v = Math.pow(R(), 1.6), y = HZ + 8 + v * (PH - HZ), w = lerp(60, 340, v) * (0.5 + R()), x = R() * PW, th = lerp(1, 4, v);
-    g.fillStyle = R() < 0.5 ? `rgba(255,190,170,${0.05 + 0.1 * (1 - v)})` : `rgba(10,8,30,${0.12 + 0.15 * v})`;
-    g.fillRect(x, y, w, th);
+  // ripples: soft, blurred wave bands (no hard scanlines), longer and fainter toward the horizon
+  g.save(); g.filter = 'blur(2.5px)';
+  for (let i = 0; i < 260; i++) {
+    const v = Math.pow(R(), 1.5), y = HZ + 10 + v * (PH - HZ), w = lerp(80, 420, v) * (0.5 + R()), x = R() * PW, th = lerp(1.5, 5, v);
+    g.fillStyle = R() < 0.5 ? `rgba(255,190,170,${0.04 + 0.06 * (1 - v)})` : `rgba(10,8,30,${0.07 + 0.1 * v})`;
+    g.beginPath(); g.ellipse(x, y, w / 2, th, 0, 0, Math.PI * 2); g.fill();
   }
-  // the sun's glitter path
-  for (let i = 0; i < 1400; i++) {
-    const v = Math.pow(R(), 1.3), y = HZ + 8 + v * (PH - HZ), spread = lerp(30, 300, v), x = SUN[0] + (R() + R() + R() - 1.5) * spread;
-    const w = lerp(6, 40, v) * (0.4 + R()), a = (0.25 + 0.6 * R()) * (1 - 0.5 * v);
-    g.fillStyle = `rgba(255,${210 + R() * 40 | 0},${150 + R() * 60 | 0},${a})`; g.fillRect(x, y, w, lerp(1, 3, v));
+  g.restore();
+  // the sun's glitter path: soft glints that cluster into a column
+  g.save(); g.filter = 'blur(1.2px)';
+  for (let i = 0; i < 700; i++) {
+    const v = Math.pow(R(), 1.3), y = HZ + 8 + v * (PH - HZ), spread = lerp(30, 260, v), x = SUN[0] + (R() + R() + R() - 1.5) * spread;
+    const w = lerp(5, 26, v) * (0.4 + R()), a = (0.2 + 0.5 * R()) * (1 - 0.5 * v);
+    g.fillStyle = `rgba(255,${210 + R() * 40 | 0},${150 + R() * 60 | 0},${a})`; g.beginPath(); g.ellipse(x, y, w / 2, lerp(0.8, 2, v), 0, 0, Math.PI * 2); g.fill();
   }
+  g.restore();
   // a small sailboat silhouette on the water, right of the sun
   g.save(); g.translate(1660, HZ + 40); g.fillStyle = '#1C1433';
   g.beginPath(); g.moveTo(-34, 0); g.lineTo(36, 0); g.lineTo(26, 9); g.lineTo(-26, 9); g.closePath(); g.fill();

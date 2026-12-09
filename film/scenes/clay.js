@@ -14,7 +14,7 @@
 //  hole lines up on Moovi and rushes at the camera, the liquid-glass world inside it, until the hole is the frame.
 import { W, H, TL, NEXT, ANCHOR, clamp, lerp, inv, smooth, E, bez, kf, spring, rand, noise1, grain, layer, mooviLife, haloAngle, logScale } from '../core.js';
 import { mooviGL } from '../moovigl.js';
-import { PAL, INK, clay, clayRect, clayBall, clayIcon, text, F, bake, blurred, rgba, mixHex, pill } from './clay/lib.js';
+import { clayNoise, PAL, INK, clay, clayRect, clayBall, clayIcon, text, F, bake, blurred, rgba, mixHex, pill } from './clay/lib.js';
 
 const T0 = TL.clay[0], T1 = TL.clay[1], TX = T1 - 0.6;          // 19.5, 22.5, 21.9
 const CROUCH = 20.2, TAKE = 20.5, LAND = 21.0, POKE = 21.9, FLIGHT = 21.94;     // the donut flight starts
@@ -58,6 +58,7 @@ function moovi(t) {
   if (u >= 0) { y = -215 * 4 * u * (1 - u); sy = lerp(0.85, 1.13, E.out(inv(0, 0.18, u))); sy = lerp(sy, 1.0, smooth(inv(0.2, 0.55, u))); sy *= 1 + 0.07 * smooth(inv(0.75, 1, u)); }
   const d = t - LAND;
   if (d >= 0) sy = 1 - 0.27 * Math.exp(-d * 5.2) * Math.cos(d * 2 * Math.PI * 2.4);
+  { const q = t - (POKE - 0.05); if (q > 0) sy *= 1 - 0.13 * Math.sin(Math.PI * clamp(q / 0.16)) - 0.04 * Math.exp(-q * 6) * Math.sin(q * 30) * (q > 0.16 ? 1 : 0); }  // the poke squashes him
   const poke = smooth(inv(21.42, POKE - 0.04, t)) * (1 - smooth(inv(21.98, 22.22, t)));
   const cheer = smooth(inv(TAKE - 0.05, TAKE + 0.12, t)) * (1 - smooth(inv(LAND - 0.06, LAND + 0.2, t)));
   const wave = smooth(inv(21.1, 21.25, t)) * (1 - smooth(inv(21.35, 21.5, t)));
@@ -121,7 +122,7 @@ async function setup() {
         clayIcon(g, ['star', 'note', 'heart', 'spark'][i], 340 + i * 350, 640, 90, ['#FFFFFF', [PAL.mint, PAL.peach, PAL.sky, PAL.lav][i][1]]);
         text(g, ['Hop', 'Hum', 'Hug', 'Glow'][i], 340 + i * 350, 860, F.disp(800, 48), INK); }
     });
-    S2.far = { ...s, c: blurred(s.c, 5), x: 80, y: 30 }; }
+    S2.far = { ...s, c: blurred(s.c, 13), x: 80, y: 30 }; }
   // mid cards
   const cards = [];
   const card = (id, x, y, w, h, r, C, content, o = {}) => { const s = bake(w, h, 80, (g) => { clayRect(g, 0, 0, w, h, r, C, { s: o.s ?? 1.1 }); content && content(g); }); cards.push({ id, x, y, w, h, s, ph: rand(cards.length, 3) * 6 }); };
@@ -172,6 +173,7 @@ async function setup() {
   S2.cta = [0, 1].map(pr => bake(290, 96, 70, (g) => { clayRect(g, 0, 0, 290, 96, 48, PAL.coral, { s: 1, inset: pr * 0.85 });
     text(g, 'Squish!', 36, 62, F.disp(800, 38), '#FFFFFF', {}); clayBall(g, 242, 48, 32, PAL.milk, { s: 0.45, dot: false }); clayIcon(g, 'arrow', 222, 29, 40, PAL.coral, { dot: false }); }));
   S2.vig = (() => { const c = new OffscreenCanvas(W, H), g = c.getContext('2d'), r = g.createRadialGradient(W / 2, H * 0.5, H * 0.4, W / 2, H / 2, H * 1.05); r.addColorStop(0, 'rgba(80,60,120,0)'); r.addColorStop(1, 'rgba(80,60,120,0.16)'); g.fillStyle = r; g.fillRect(0, 0, W, H); return c; })();
+  S2.noise = clayNoise();
   S = S2;
   { const [, wg] = layer('clay-warm'); renderClay(wg, T0); renderClay(wg, LAND); } // compile + first-use costs paid here
 }
@@ -225,8 +227,10 @@ function renderClay(ctx, t) {
     const [sx, sy, z] = toScr(c, b.x + dx, b.y + dy, 1.8);
     ctx.save(); ctx.translate(sx, sy); ctx.scale(z, z); ctx.drawImage(b.c, -b.M, -b.M); ctx.restore();
   }
+  { const k = ctx.createRadialGradient(260, 40, 60, 260, 40, 1500); k.addColorStop(0, 'rgba(255,248,232,0.34)'); k.addColorStop(0.55, 'rgba(255,248,236,0.08)'); k.addColorStop(1, 'rgba(255,248,236,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = k; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.5; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   ctx.drawImage(S.vig, 0, 0);
-  grain(ctx, t, 0.035, 71);
+  grain(ctx, t, 0.018, 71);
 }
 function dynamic(g, id, t) {
   if (id === 'streak') {
@@ -300,9 +304,9 @@ function drawMoovi(ctx, t, c, m) {
   // coloured clay shadow (the claymorphism outer shadow, from his own silhouette) + contact shadow on the pad
   const lift = clamp(-m.y / 235);
   const [sc, sg] = layer('clay-msh', 180, 210); sg.clearRect(0, 0, 180, 210); sg.filter = 'blur(4px)'; sg.drawImage(cv, 0, 0, 180, 210); sg.filter = 'none'; sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#7E68C8'; sg.fillRect(0, 0, 180, 210);
-  ctx.save(); ctx.globalAlpha = 0.34 * (1 - 0.6 * lift); ctx.translate(ax, footY); ctx.scale(m.sx, m.sy); ctx.translate(-ax, -footY);
+  ctx.save(); ctx.globalAlpha = 0.46 * (1 - 0.6 * lift); ctx.translate(ax, footY); ctx.scale(m.sx, m.sy); ctx.translate(-ax, -footY);
   ctx.imageSmoothingQuality = 'high'; ctx.drawImage(sc, ax - cx + 20 * z, ay - cy + 30 * z, w, h); ctx.restore();
-  { const r = 190 * z * (1 - 0.35 * lift), g = ctx.createRadialGradient(ax, footY - 4, 0, ax, footY - 4, r); g.addColorStop(0, `rgba(70,50,140,${0.42 * (1 - lift * 0.8)})`); g.addColorStop(1, 'rgba(70,50,140,0)');
+  { const r = 190 * z * (1 - 0.35 * lift), g = ctx.createRadialGradient(ax, footY - 4, 0, ax, footY - 4, r); g.addColorStop(0, `rgba(70,50,140,${0.62 * (1 - lift * 0.8)})`); g.addColorStop(0.5, `rgba(70,50,140,${0.22 * (1 - lift * 0.8)})`); g.addColorStop(1, 'rgba(70,50,140,0)');
     ctx.save(); ctx.translate(0, footY - 4); ctx.scale(1, 0.2); ctx.translate(0, -(footY - 4)); ctx.fillStyle = g; ctx.fillRect(ax - r, footY - 4 - r, 2 * r, 2 * r); ctx.restore(); }
   ctx.save(); ctx.translate(ax, footY); ctx.scale(m.sx, m.sy); ctx.translate(-ax, -footY);
   ctx.drawImage(cv, ax - cx, ay - cy, w, h); ctx.restore();
@@ -316,34 +320,37 @@ const DONUT = { x: 60, y: 80, R: 118, r: 48 };
 function donutAt(t) {
   const c0 = cam(FLIGHT), dx = noise1(FLIGHT * 0.35, 20) * 30, dy = noise1(FLIGHT * 0.3, 30) * 24;
   const [sx, sy, z] = toScr(c0, DONUT.x + dx, DONUT.y + dy, 1.8);
-  const k = clamp((t - FLIGHT) / (T1 - FLIGHT));
-  const grow = Math.exp(lerp(0, Math.log(1260 / (DONUT.r * z)), Math.pow(k, 1.55)));    // log-even approach to the lens
-  const m = E.inOut(clamp(k * 1.5));
-  return { k, x: lerp(sx, 960, m), y: lerp(sy, 575, m), ri: DONUT.r * z * grow, ro: DONUT.R * z * grow };
+  const k = clamp((t - FLIGHT) / (T1 - 0.07 - FLIGHT));                                // the ring is gone by T-0.07
+  const grow = Math.exp(lerp(0, Math.log(1250 / (DONUT.r * z)), bez(0.4, 0, 0.75, 1)(k)));  // log-even rush at the lens
+  const m = E.inOut(clamp(k * 1.6));
+  // the ring thins as it nears (perspective on a torus seen through its hole), so it never fills the frame
+  const th = lerp(DONUT.R / DONUT.r - 1, 0.42, smooth(k));
+  return { k, x: lerp(sx, 960, m), y: lerp(sy, 575, m), ri: DONUT.r * z * grow, ro: DONUT.r * z * grow * (1 + th) };
 }
 function donut(ctx, t, api) {
-  const d = donutAt(t), Q = 0.25;
-  // the hole: the next world
+  const d = donutAt(t);
+  if (d.k >= 1) { api.renderScene(NX, ctx, t); return; }
   const [lc, lg] = layer('clay-next'); api.renderScene(NX, lg, t);
-  ctx.save(); ctx.beginPath(); ctx.arc(d.x, d.y, d.ri + 0.22 * (d.ro - d.ri), 0, Math.PI * 2); ctx.clip(); ctx.drawImage(lc, 0, 0); ctx.restore();
-  // the ring, defocused (it is near the lens): drawn at quarter resolution and blurred, then scaled up
-  const [rc, rg] = layer('clay-ring', W * Q, H * Q); rg.clearRect(0, 0, W * Q, H * Q);
-  rg.scale(Q, Q); rg.filter = `blur(${(lerp(14, 26, d.k) * Q).toFixed(2)}px)`;
-  const ring = new Path2D(); ring.arc(d.x, d.y, d.ro, 0, Math.PI * 2); ring.arc(d.x, d.y, d.ri, 0, Math.PI * 2, true);
-  // its coloured shadow on the clay world (offset to the bottom-right, like every clay object here)
-  rg.save(); rg.translate(0.12 * (d.ro - d.ri), 0.18 * (d.ro - d.ri)); rg.fillStyle = 'rgba(200,110,90,0.35)'; rg.fill(ring); rg.restore();
-  const rad = rg.createRadialGradient(d.x, d.y, d.ri, d.x, d.y, d.ro);
-  rad.addColorStop(0, '#C9795F'); rad.addColorStop(0.18, '#F3B49C'); rad.addColorStop(0.5, '#FFD9C8'); rad.addColorStop(0.8, '#F6B79E'); rad.addColorStop(1, '#C97A62');
-  rg.fillStyle = rad; rg.fill(ring);
-  // one key light from the top-left: light the upper-left half of the torus, shade the lower-right
-  const lin = rg.createLinearGradient(d.x - d.ro, d.y - d.ro, d.x + d.ro, d.y + d.ro);
-  lin.addColorStop(0, 'rgba(255,255,255,0.55)'); lin.addColorStop(0.45, 'rgba(255,255,255,0)'); lin.addColorStop(0.55, 'rgba(150,60,50,0)'); lin.addColorStop(1, 'rgba(150,60,50,0.45)');
-  rg.fillStyle = lin; rg.fill(ring);
-  // the glossy bloom on the top-left of the tube
-  const hr = lerp(d.ri, d.ro, 0.5), hx = d.x - hr * 0.62, hy = d.y - hr * 0.62, hg = rg.createRadialGradient(hx, hy, 0, hx, hy, (d.ro - d.ri) * 0.55);
-  hg.addColorStop(0, 'rgba(255,255,255,0.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); rg.fillStyle = hg; rg.fill(ring);
-  rg.filter = 'none';
-  ctx.drawImage(rc, 0, 0, W, H);
+  ctx.save(); ctx.beginPath(); ctx.arc(d.x, d.y, d.ri + 2, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(lc, 0, 0); ctx.restore();
+  const tube = d.ro - d.ri, ring = new Path2D(); ring.arc(d.x, d.y, d.ro, 0, Math.PI * 2); ring.arc(d.x, d.y, d.ri, 0, Math.PI * 2, true);
+  // its coloured clay shadow on the world behind (bottom-right, like every clay object here), then the torus
+  ctx.save(); ctx.shadowColor = 'rgba(190,100,80,0.45)'; ctx.shadowBlur = 34; ctx.shadowOffsetX = 0.1 * tube; ctx.shadowOffsetY = 0.15 * tube; ctx.fillStyle = '#F3B49C'; ctx.fill(ring); ctx.restore();
+  // sharp clay torus: tube shading across its section + the top-left key + gloss + matte grain
+  const rad = ctx.createRadialGradient(d.x, d.y, d.ri, d.x, d.y, d.ro);
+  rad.addColorStop(0, '#B96A52'); rad.addColorStop(0.12, '#E9A086'); rad.addColorStop(0.45, '#FFDCCB'); rad.addColorStop(0.8, '#F3AF95'); rad.addColorStop(1, '#C4775E');
+  ctx.fillStyle = rad; ctx.fill(ring);
+  const lin = ctx.createLinearGradient(d.x - d.ro, d.y - d.ro, d.x + d.ro, d.y + d.ro);
+  lin.addColorStop(0, 'rgba(255,250,240,0.5)'); lin.addColorStop(0.45, 'rgba(255,255,255,0)'); lin.addColorStop(0.55, 'rgba(140,55,45,0)'); lin.addColorStop(1, 'rgba(140,55,45,0.4)');
+  ctx.fillStyle = lin; ctx.fill(ring);
+  ctx.save(); ctx.clip(ring);
+  const hr = d.ri + tube * 0.45, hx = d.x - hr * 0.68, hy = d.y - hr * 0.68, hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, tube * 0.6);
+  hg.addColorStop(0, 'rgba(255,255,255,0.8)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.fillRect(hx - tube, hy - tube, 2 * tube, 2 * tube);
+  const p = ctx.createPattern(S.noise, 'repeat'); p.setTransform(new DOMMatrix().translate(d.x, d.y).scale(Math.max(1, tube / 160)));
+  ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.18; ctx.fillStyle = p; ctx.fill(ring);
+  ctx.restore();
+  // crisp rims: a light line where the hole's lip catches the key, a darker outer edge
+  ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,236,226,0.85)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.ri + 1.5, Math.PI * 0.05, Math.PI * 1.05); ctx.stroke();
+  ctx.strokeStyle = 'rgba(150,70,55,0.5)'; ctx.beginPath(); ctx.arc(d.x, d.y, d.ro - 1, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
 }
 
 function render(ctx, t, api) {

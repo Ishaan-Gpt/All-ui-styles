@@ -94,21 +94,23 @@ function drawContent(g, t) {
   g.font = `500 22px ${FONT.sans}`; g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillText('24 new', 242, 612);
   g.restore();
   // moments row scrolling left beneath everything
-  const scroll = 78 * (t - (T0 - 0.6)) + 40 * E.inOut(inv(23.0, 23.6, t));
+  const scroll = 192 * (E.inOut(inv(22.95, 23.45, t)) + E.inOut(inv(24.3, 24.8, t)));
   // (a clipped carousel: it fades out at its right edge before reaching Moovi)
   const [rc, rg] = layer('lg-row', 640, 300); rg.clearRect(0, 0, 640, 300);
   for (let i = 0; i < 8; i++) {
     let x = 16 + i * 192 - scroll; const L = 8 * 192; x = ((x + 400) % L + L) % L - 400;
     if (x > 640 || x < -200) continue;
-    rg.save(); rg.shadowColor = 'rgba(10,6,30,0.45)'; rg.shadowBlur = 24; rg.shadowOffsetY = 10; rg.drawImage(S.thumbs[i], x, 30); rg.restore();
+    const out = clamp((16 - x) / 192), sc = 1 - 0.18 * out, xd = 16 + Math.max(0, x - 16) - 26 * out;
+    if (out >= 0.98) continue;
+    rg.save(); rg.globalAlpha = 1 - out; rg.shadowColor = 'rgba(10,6,30,0.45)'; rg.shadowBlur = 24; rg.shadowOffsetY = 10;
+    rg.translate(xd + 86, 137); rg.scale(sc, sc); rg.drawImage(S.thumbs[i], -86, -107); rg.restore();
   }
   rg.globalCompositeOperation = 'destination-out';
   const fo = rg.createLinearGradient(500, 0, 640, 0); fo.addColorStop(0, 'rgba(0,0,0,0)'); fo.addColorStop(1, 'rgba(0,0,0,1)'); rg.fillStyle = fo; rg.fillRect(500, 0, 140, 300);
-  const fi = rg.createLinearGradient(0, 0, 18, 0); fi.addColorStop(0, 'rgba(0,0,0,1)'); fi.addColorStop(1, 'rgba(0,0,0,0)'); rg.fillStyle = fi; rg.fillRect(0, 0, 18, 300);
-  rg.globalCompositeOperation = 'source-over';
+    rg.globalCompositeOperation = 'source-over';
   g.drawImage(rc, 96, 610);
   // page dots under the carousel
-  for (let i = 0; i < 5; i++) { g.fillStyle = i === Math.floor((scroll / 192) % 5) ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(112 + i * 18, 884, 4, 0, Math.PI * 2); g.fill(); }
+  for (let i = 0; i < 5; i++) { g.fillStyle = i === Math.round(scroll / 192) % 5 ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(112 + i * 18, 884, 4, 0, Math.PI * 2); g.fill(); }
   g.restore();
 }
 
@@ -137,7 +139,7 @@ function glassEls(t, st) {
     el(1565, 760, 235, 104, 50, 34, 0.75, 0.08),           // 5 tide widget (frosted)
     el(915, 980, 315, 52, 52, 30, 0.3, 0.05),              // 6 tab bar
     el(ox, 980, 52, 52, 52, 30, 0.3, 0.05),                // 7 search orb
-    el(560 + b1[0], 236 + b1[1], 24, 24, 24, 24, 0, 0.02), // 8.. beads
+    el(652 + b1[0], 548 + b1[1], 22, 22, 22, 22, 0, 0.02), // 8.. beads
     el(1236 + b2[0], 318 + b2[1], 15, 15, 15, 15, 0, 0.02),
     el(1268 + b3[0], 846 + b3[1], 19, 19, 19, 19, 0, 0.02),
     el(668 + b4[0], 140 + b4[1], 11, 11, 11, 11, 0, 0.02),
@@ -177,7 +179,7 @@ function ui(g, t, G) {
   g.restore();
   // tide widget
   txt('TIDE', 1362, 706, `700 19px ${FONT.sans}`, W2); g.letterSpacing = '0px';
-  txt('0.8', 1360, 784, `700 70px ${FONT.sans}`); txt('m', 1462, 784, `600 34px ${FONT.sans}`, W2);
+  txt('0.8', 1360, 784, `700 70px ${FONT.sans}`); g.font = `700 70px ${FONT.sans}`; txt('m', 1360 + g.measureText('0.8').width + 8, 784, `600 34px ${FONT.sans}`, W2);
   txt('High 9:14 PM', 1362, 836, `600 21px ${FONT.sans}`, W2); txt('Wind 12 km/h', 1770, 836, `600 21px ${FONT.sans}`, W2, 'right');
   stroke(3.4); g.beginPath();
   for (let i = 0; i <= 40; i++) { const x = 1560 + i * 5.2, y = 742 - 26 * Math.sin(i / 40 * Math.PI * 1.6 + 0.6); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
@@ -224,27 +226,25 @@ function renderLG(ctx, t) {
 function rod(ctx, t, api) {
   const [ac, ag] = layer('lg-A'); renderLG(ag, t);
   const [bc, bg] = layer('lg-B'); api.renderScene(NX, bg, t);
-  const R = 150, k = bez(0.55, 0.05, 0.45, 0.95)(inv(TX, T1, t)), X = lerp(-R - 40, W + R + 40, k);
+  const R = 130, k = E.inOut(inv(TX, T1 - 0.04, t)), X = lerp(-R - 40, W + R + 40, k);
   const L = Math.max(0, Math.min(W, X - R)), Rt = Math.max(0, Math.min(W, X + R));
   if (L > 0) ctx.drawImage(bc, 0, 0, L, H, 0, 0, L, H);
   if (Rt < W) ctx.drawImage(ac, Rt, 0, W - Rt, H, Rt, 0, W - Rt, H);
   // the rod's shadow falls on the outgoing world to its right (key light top-left)
   if (Rt < W) { const sg = ctx.createLinearGradient(Rt, 0, Rt + 120, 0); sg.addColorStop(0, 'rgba(10,8,30,0.35)'); sg.addColorStop(1, 'rgba(10,8,30,0)'); ctx.fillStyle = sg; ctx.fillRect(Rt, 0, 120, H); }
-  // inside: a cylinder lens inverts and squeezes the seam; strips of 3 px
-  const step = 3;
-  for (let x = Math.floor(X - R); x < X + R; x += step) {
-    if (x + step < 0 || x > W) continue;
-    const u = (x + step / 2 - X) / R; if (Math.abs(u) > 1) continue;
-    const sx = X - u * R * 0.32 - Math.asin(clamp(u)) * R * 0.08, src = sx < X ? bc : ac;
-    const w = step * 0.32 / Math.max(0.35, Math.sqrt(1 - u * u));
-    ctx.drawImage(src, clamp(sx, 0, W - 2), 0, Math.max(1, w), H, x, 0, step + 0.6, H);
-  }
+  // inside: a cylinder lens magnifies what lies under each half (paper under the trailing half, glass under the
+  // leading half): two crisp scaled blits, no strips
+  const M = 0.72, half = (src, x0, sx0) => { const dl = Math.max(0, -x0), dr = Math.max(0, x0 + R - W), w = R - dl - dr; if (w <= 0) return;
+    ctx.drawImage(src, sx0 + dl * M, 0, w * M, H, x0 + dl, 0, w, H); };
+  half(bc, X - R, X - R * M);
+  half(ac, X, X);
   // glass shading: dark limbs, a hot specular line, a softer counter line, chromatic edges
   const g = ctx.createLinearGradient(X - R, 0, X + R, 0);
-  g.addColorStop(0, 'rgba(20,24,50,0.55)'); g.addColorStop(0.08, 'rgba(120,200,255,0.18)'); g.addColorStop(0.2, 'rgba(255,255,255,0.0)');
+  g.addColorStop(0, 'rgba(20,24,50,0.4)'); g.addColorStop(0.06, 'rgba(120,200,255,0.12)'); g.addColorStop(0.2, 'rgba(255,255,255,0.0)');
   g.addColorStop(0.27, 'rgba(255,255,255,0.75)'); g.addColorStop(0.31, 'rgba(255,255,255,0.0)'); g.addColorStop(0.7, 'rgba(255,255,255,0.0)');
-  g.addColorStop(0.8, 'rgba(255,255,255,0.28)'); g.addColorStop(0.9, 'rgba(255,170,200,0.16)'); g.addColorStop(1, 'rgba(20,24,50,0.5)');
+  g.addColorStop(0.8, 'rgba(255,255,255,0.28)'); g.addColorStop(0.9, 'rgba(255,170,200,0.12)'); g.addColorStop(1, 'rgba(20,24,50,0.4)');
   ctx.fillStyle = g; ctx.fillRect(X - R, 0, 2 * R, H);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(Math.round(X) - 0.5, 0, 1, H);
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(Math.round(X - R) + 0.5, 0, 1, H); ctx.fillRect(Math.round(X + R) - 1.5, 0, 1, H);
 }
 

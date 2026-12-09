@@ -23,8 +23,8 @@ export function clayNoise() {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const gx = x / cell, gy = y / cell, xi = Math.floor(gx), yi = Math.floor(gy), fx = gx - xi, fy = gy - yi;
       const at = (a, b) => grid[((b % G) * (G + 1)) + (a % G)]; const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
       v[y * N + x] += amp * ((at(xi, yi) * (1 - sx) + at(xi + 1, yi) * sx) * (1 - sy) + (at(xi, yi + 1) * (1 - sx) + at(xi + 1, yi + 1) * sx) * sy); } };
-  oct(32, 0.5); oct(8, 0.3);
-  for (let i = 0; i < N * N; i++) { const k = clamp(v[i] * 0.9 + r() * 0.2) * 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = k; im.data[i * 4 + 3] = 255; }
+  oct(64, 0.55); oct(16, 0.3);
+  for (let i = 0; i < N * N; i++) { const k = clamp(v[i] * 1.0 + r() * 0.04) * 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = k; im.data[i * 4 + 3] = 255; }
   g.putImageData(im, 0, 0); _noise = c; return c;
 }
 
@@ -55,7 +55,7 @@ export function clay(g, path, bb, o) {
     g.fillStyle = rg; g.fillRect(x, y, w, h);
   }
   if (o.grain !== false) {
-    const p = g.createPattern(clayNoise(), 'repeat'); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.16; g.fillStyle = p; g.fillRect(x, y, w, h);
+    const p = g.createPattern(clayNoise(), 'repeat'); g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.08; g.fillStyle = p; g.fillRect(x, y, w, h);
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   }
   g.restore();
